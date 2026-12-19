@@ -71,13 +71,13 @@ BikeFit is written in Python. **Python 3.13** is a good choice (3.9 to 3.14 work
 
 ### Step 2: Download BikeFit
 
-1. Open [github.com/philippwirtz/BikeFit](https://github.com/philippwirtz/BikeFit).
+1. Open [github.com/philippdraxler/BikeFit](https://github.com/philippdraxler/BikeFit).
 2. Click the green **Code** button, then **Download ZIP**.
 3. Unzip the file (Windows: right-click it, then **Extract All**) and move the folder to a place where it can stay.
 
 The "BikeFit folder" below is the one that contains `app.py`, usually called `BikeFit-main`. After **Extract All** it may sit inside a second folder of the same name.
 
-If you use Git, run `git clone https://github.com/philippwirtz/BikeFit.git` instead.
+If you use Git, run `git clone https://github.com/philippdraxler/BikeFit.git` instead.
 
 ### Step 3: Install BikeFit
 
