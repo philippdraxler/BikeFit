@@ -1,8 +1,15 @@
 // Rider form: name, height, riding style, flexibility, discomfort and cranks as plain
 // fields and buttons. Every change is saved and handed to the wizard through `onChange`.
-import { $, h, icon, store } from "./util.js";
+import { $, h, icon, svg, store } from "./util.js";
 
-const PROFILE_ICONS = { road_endurance: "bike", road_race: "zap", tri_tt: "wind", mtb_gravel: "mountain", city: "bike" };
+/** The riding style as its trunk line: the middle of its torso target, measured from horizontal. */
+function torsoGlyph(range) {
+  if (!range) return null;
+  const a = (((range[0] + range[1]) / 2) * Math.PI) / 180, L = 13;
+  return svg("svg", { class: "icon icon-sm torso-glyph", viewBox: "0 0 18 18", "aria-hidden": "true" },
+    svg("line", { x1: 2, y1: 15, x2: 17, y2: 15, class: "g-ground" }),
+    svg("line", { x1: 3, y1: 15, x2: 3 + L * Math.cos(a), y2: 15 - L * Math.sin(a), class: "g-torso" }));
+}
 const CRANKS = [165, 170, 172.5, 175];
 
 /** "178", "178 cm", "1.78 m" or 5'10" to centimetres, or null. */
@@ -27,7 +34,7 @@ function chipRow(items, isOn, onPick, { multi = false, label } = {}) {
   row.replaceChildren(...items.map((c) => h("button", {
     type: "button", class: "quick-chip", title: c.help || null,
     onclick: () => { onPick(c.value); refresh(); },
-  }, c.icon ? icon(c.icon, "icon icon-sm") : null, multi && !c.exclusive ? icon("check-bold", "icon icon-sm chip-tick") : null, c.label)));
+  }, c.glyph || (c.icon ? icon(c.icon, "icon icon-sm") : null), multi && !c.exclusive ? icon("check-bold", "icon icon-sm chip-tick") : null, c.label)));
   refresh();
   return row;
 }
@@ -107,7 +114,7 @@ export function createIntake({ config, onChange }) {
       (v) => { crankInput.value = String(v); crankInput.setAttribute("aria-invalid", "false"); set("crank", v); },
       { label: "Crank length" });
 
-    const profiles = chipRow(Object.entries(config.profiles).map(([value, p]) => ({ value, label: p.short, help: p.blurb, icon: PROFILE_ICONS[value] })),
+    const profiles = chipRow(Object.entries(config.profiles).map(([value, p]) => ({ value, label: p.short, help: p.blurb, glyph: torsoGlyph(p.ranges?.torso) })),
       (v) => answers.profile === v,
       (v) => { set("profile", v); profileHelp.textContent = config.profiles[v].blurb; },
       { label: "Riding style" });

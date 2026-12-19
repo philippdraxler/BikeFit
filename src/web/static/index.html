@@ -9,8 +9,6 @@
   <!-- Browsers cache tab icons by URL: raise ?v= when favicon.svg changes. -->
   <link rel="apple-touch-icon" href="/static/favicon.svg?v=2">
   <link rel="icon" href="/static/favicon.svg?v=2" type="image/svg+xml">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <script>
     // Resolve the theme before first paint to avoid a flash.
     try {
@@ -131,6 +129,19 @@
     <!-- ============================== HOME ============================== -->
     <section data-view="home" hidden>
       <div class="page">
+        <section class="home-latest" id="home-latest" aria-labelledby="latest-title" hidden>
+          <div class="home-latest-copy">
+            <p class="eyebrow" id="latest-title">Latest measurement</p>
+            <h1 class="t-display home-latest-name" id="latest-name"></h1>
+            <p class="t-lead" id="latest-delta"></p>
+            <div class="hero-actions">
+              <a class="btn btn-primary btn-lg" href="#/new">New measurement</a>
+              <a class="btn btn-secondary btn-lg" id="latest-open" href="#/fits">Open the report</a>
+            </div>
+          </div>
+          <div class="chart-wrap home-ring" id="latest-ring"></div>
+        </section>
+
         <div class="lab-intro">
           <div class="lab-intro-copy">
             <h1 class="t-display">Your riding position, measured like in a lab.</h1>
@@ -144,8 +155,12 @@
             <canvas id="hero-canvas" aria-hidden="true"></canvas>
             <span class="badge hero-tag"><span class="rec-dot" aria-hidden="true"></span>Example ride, live model</span>
             <div class="hero-readouts" aria-live="off">
-              <div class="readout"><div class="readout-label">Knee</div><div class="readout-value" id="hero-knee">–</div></div>
-              <div class="readout"><div class="readout-label">Hip</div><div class="readout-value" id="hero-hip">–</div></div>
+              <svg class="crank-dial" viewBox="0 0 64 64" aria-hidden="true">
+                <circle class="d-ring" cx="32" cy="32" r="29"/>
+                <path class="d-tick" d="M32 3v7M61 32h-7M32 61v-7M3 32h7"/>
+                <line class="d-arm" id="hero-arm" x1="32" y1="32" x2="32" y2="9"/>
+                <circle class="d-pin" cx="32" cy="32" r="3.5"/>
+              </svg>
               <div class="readout"><div class="readout-label">Crank</div><div class="readout-value" id="hero-crank">–</div></div>
             </div>
           </figure>
@@ -467,7 +482,7 @@
         </nav>
 
         <section class="part" id="p-question" aria-labelledby="h-question">
-          <h2 class="part-title" id="h-question"><span class="part-no">1</span>Question</h2>
+          <h2 class="part-title" id="h-question">Question</h2>
           <div class="part-cols">
             <dl class="facts" id="question"></dl>
             <dl class="facts" id="method"></dl>
@@ -475,7 +490,7 @@
         </section>
 
         <section class="part" id="p-measurement" aria-labelledby="h-measurement">
-          <h2 class="part-title" id="h-measurement"><span class="part-no">2</span>Measurement</h2>
+          <h2 class="part-title" id="h-measurement">Measurement</h2>
           <div class="measure-grid">
             <div class="fit-stage">
               <div class="stage" id="stage">
@@ -559,7 +574,7 @@
 
         <section class="part" id="p-findings" aria-labelledby="h-findings">
           <div class="part-title-row">
-            <h2 class="part-title" id="h-findings"><span class="part-no">3</span>Findings</h2>
+            <h2 class="part-title" id="h-findings">Findings</h2>
             <div class="score-line" id="score-card"></div>
           </div>
           <figure class="forest" id="forest" aria-labelledby="forest-caption"></figure>
@@ -578,7 +593,7 @@
         </section>
 
         <section class="part" id="p-adjustment" aria-labelledby="h-adjustment">
-          <h2 class="part-title" id="h-adjustment"><span class="part-no">4</span>Adjustment</h2>
+          <h2 class="part-title" id="h-adjustment">Adjustment</h2>
           <div class="adjust-grid">
             <div class="panel">
               <div class="panel-head"><h3 class="t-h3">Plan, one change at a time</h3></div>
@@ -608,7 +623,7 @@
         </section>
 
         <section class="part" id="p-followup" aria-labelledby="h-followup">
-          <h2 class="part-title" id="h-followup"><span class="part-no">5</span>Follow-up</h2>
+          <h2 class="part-title" id="h-followup">Follow-up</h2>
           <div class="part-cols">
             <div>
               <ul class="assessment" id="followup"></ul>
