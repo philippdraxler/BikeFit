@@ -132,9 +132,12 @@ function startHero(demo) {
     const trail = [];
     for (let k = Math.max(0, pose.index - 18); k <= pose.index; k++) if (ball[k]) trail.push(ball[k]);
     drawPose(ctx, pose, rect, { crank: track.crank, trail, backStatus: backStatus(pose.backIndex, track.back_thresholds) });
-    $("#hero-knee").textContent = deg(pose.angles.knee, 0);
-    $("#hero-hip").textContent = deg(pose.angles.hip, 0);
     $("#hero-crank").textContent = pose.theta == null ? "–" : `${Math.round(pose.theta)}°`;
+    if (pose.theta != null) {
+      const a = (pose.theta * Math.PI) / 180;
+      $("#hero-arm").setAttribute("x2", (32 + 23 * Math.sin(a)).toFixed(1));
+      $("#hero-arm").setAttribute("y2", (32 - 23 * Math.cos(a)).toFixed(1));
+    }
     if (!reducedMotion()) hero.raf = requestAnimationFrame(draw);
   };
   if (reducedMotion()) {
@@ -177,10 +180,38 @@ function emptyFits() {
     h("a", { class: "btn btn-primary", href: "#/new" }, icon("plus"), "Start your first fit"));
 }
 
+/** Returning riders open on their latest measurement: the knee ring and the score change since the one before. */
+async function showLatest(sessions) {
+  const last = sessions[0];
+  const key = (v) => (v || "").trim().toLowerCase();
+  const prev = sessions.slice(1).find((s) => key(s.rider_name) === key(last.rider_name) && s.mode === last.mode && s.profile === last.profile);
+  $("#latest-name").textContent = `${last.rider_name || last.title || t("Fit")}, ${app.config.profiles[last.profile]?.short || last.profile_name}`;
+  $("#latest-open").href = `#/fit/${last.id}`;
+  const diff = last.score != null && prev?.score != null ? last.score - prev.score : null;
+  $("#latest-delta").textContent = last.score == null ? dateFmt(last.created)
+    : diff == null ? t("Score {s} of 100, {d}.", { s: last.score, d: dateFmt(last.created) })
+    : diff === 0 ? t("Score {s} of 100, unchanged since the measurement before.", { s: last.score })
+    : t("Score {s} of 100, {n} since the measurement before.", { s: last.score, n: `${diff > 0 ? "+" : "−"}${Math.abs(diff)}` });
+  const ring = $("#latest-ring");
+  ring.replaceChildren();
+  try {
+    const d = await api(`/api/sessions/${encodeURIComponent(last.id)}`);
+    if (d.stroke) renderStrokeChart(ring, h("div"), h("div"), d.stroke, d.ranges, "knee");
+  } catch { /* the ring is optional */ }
+}
+
 async function showHome() {
   const sessions = await loadSessions();
   const box = $("#home-recent");
-  box.replaceChildren(sessions.length ? h("ul", { class: "fit-list" }, sessions.slice(0, 6).map(fitListItem)) : emptyFits());
+  const returning = sessions.length > 0;
+  $("#home-latest").hidden = !returning;
+  $(".lab-intro").hidden = returning;
+  $(".lab-protocol").hidden = returning;
+  box.replaceChildren(returning ? h("ul", { class: "fit-list" }, sessions.slice(0, 6).map(fitListItem)) : emptyFits());
+  if (returning) {
+    stopHero();
+    return showLatest(sessions);
+  }
   if (!app.demo && app.config?.demo_available) {
     try { app.demo = await api("/api/sessions/demo"); } catch { /* demo optional */ }
   }

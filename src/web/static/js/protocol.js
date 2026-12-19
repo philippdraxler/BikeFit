@@ -68,6 +68,7 @@ function renderBrief(d, b) {
   el.hidden = !sm;
   if (!sm) return el.replaceChildren();
   const attention = b.findings.filter((f) => f.certainty === "sure_out" || f.certainty === "uncertain");
+  const rec = d.recommendations?.[0];
   const jump = h("button", { class: "btn btn-secondary btn-sm", type: "button" }, "Open the findings");
   jump.addEventListener("click", () => document.querySelector('[data-part="p-findings"]')?.click());
   el.replaceChildren(
@@ -76,7 +77,11 @@ function renderBrief(d, b) {
       h("span", { class: "brief-name" }, f.short),
       h("span", { class: "brief-value" }, `${num(f.value)}°`),
       h("span", { class: "brief-target" }, t("target {lo}–{hi}°", { lo: f.target[0], hi: f.target[1] })),
-      h("span", { class: "brief-cert" }, f.certainty_label)))) : "",
+      h("span", { class: "brief-cert" }, h("span", { class: "verdict-dot" }), f.certainty_label)))) : "",
+    rec ? h("div", { class: "brief-action" },
+      h("span", { class: "brief-action-k" }, t("First change")),
+      h("p", { class: "brief-action-title" }, rec.title),
+      h("p", { class: "t-small t-secondary" }, rec.detail)) : "",
     h("div", { class: "brief-foot" },
       d.score != null ? h("span", { class: "t-small t-secondary" }, t("Fit score {s} of 100", { s: d.score })) : "",
       jump));
