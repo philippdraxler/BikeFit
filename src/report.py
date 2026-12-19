@@ -178,9 +178,14 @@ def _images(pdf, snapshot_paths, T):
         img = cv2.imread(path)
         return width * img.shape[0] / img.shape[1] if img is not None else width * 0.75
 
+    # The posture panel is a chart with small text, so it gets a full-width row of its own
+    photos = [k for k in order if k != 'posture']
+    groups = [photos[i:i + 2] for i in range(0, len(photos), 2)] + [['posture']] * ('posture' in order)
     rows = []
-    for row in (order[i:i + 2] for i in range(0, len(order), 2)):
-        rw = w * min(1.0, 85 / max(height(snapshot_paths[k], w) for k in row))
+    for row in groups:
+        full = row == ['posture']
+        rw = 2 * w + 4 if full else w
+        rw *= min(1.0, (130 if full else 85) / max(height(snapshot_paths[k], rw) for k in row))
         rows.append((row, rw, max(height(snapshot_paths[k], rw) for k in row)))
     if pdf.get_y() + 14 + rows[0][2] > bottom:
         pdf.add_page()

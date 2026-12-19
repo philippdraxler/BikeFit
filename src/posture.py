@@ -15,7 +15,10 @@ rider's silhouette instead (MediaPipe's person segmentation mask):
 
 Conventions match kinematics.py: image pixels, x right, y down.
 """
+import os
+
 import numpy as np
+from PIL import Image, ImageDraw, ImageFont
 
 from src.i18n import t
 
@@ -85,6 +88,16 @@ def back_profile(mask, hip, shoulder, facing):
     if ok.sum() < 0.7 * len(STATIONS) or not ok[0] or not ok[-1]:
         return None
     return contour, _offsets(contour, facing)
+
+
+def fill_gaps(contour):
+    """Stations without a silhouette edge are NaN; interpolate them (the ends are always finite) for storing/drawing."""
+    out = contour.copy()
+    i = np.arange(len(out))
+    for c in range(out.shape[1]):
+        ok = np.isfinite(out[:, c])
+        out[:, c] = np.interp(i, i[ok], out[ok, c])
+    return out
 
 
 def _offsets(contour, facing):
@@ -295,130 +308,49 @@ def diverging_bgr(v, lim):
     return tuple(int(c) for c in np.array([40, 170, 240]) + (2 * x - 1) * (np.array([70, 60, 230]) - np.array([40, 170, 240])))
 
 
+_FONT_FILE = os.path.join(os.path.dirname(__file__), 'web', 'static', 'fonts', 'archivo-latin.ttf')
+_fonts = {}
+
+
+def font(size, bold=False):
+    """Archivo (the studio's font, bundled; variable weight) at `size` px, so panels can use umlauts."""
+    if (size, bold) not in _fonts:
+        f = ImageFont.truetype(_FONT_FILE, size)
+        f.set_variation_by_axes([700 if bold else 420, 100])  # weight, width
+        _fonts[(size, bold)] = f
+    return _fonts[(size, bold)]
+
+
 def _text(img, s, org, scale=0.5, col=_TXT, th=1, anchor='l'):
-    import cv2
-    (w, h), _ = cv2.getTextSize(s, cv2.FONT_HERSHEY_SIMPLEX, scale, th)
-    x, y = org
-    if anchor == 'c':
-        x -= w // 2
-    elif anchor == 'r':
-        x -= w
-    cv2.putText(img, s, (int(x), int(y)), cv2.FONT_HERSHEY_SIMPLEX, scale, col, th, cv2.LINE_AA)
+    """Draw `s` with its baseline at `org`. `scale` is the old OpenCV size, th >= 2 means bold."""
+    pil = Image.fromarray(img[:, :, ::-1])
+    ImageDraw.Draw(pil).text(org, s, font=font(round(scale * 36), th >= 2), fill=col[::-1],
+                             anchor={'l': 'ls', 'c': 'ms', 'r': 'rs'}[anchor])
+    img[:] = np.asarray(pil)[:, :, ::-1]
 
 
 def _frame(img, x0, y0, x1, y1, title):
     import cv2
     cv2.rectangle(img, (x0, y0), (x1, y1), (36, 28, 27), -1)
-    _text(img, title, ((x0 + x1) // 2, y0 - 10), 0.6, _TXT, 1, 'c')
+    _text(img, title, ((x0 + x1) // 2, y0 - 10), 0.5, _TXT, 1, 'c')
 
 
-def _time_axis(img, x0, x1, y, t0, t1):
+def _verdict_block(img, post, x, y, cx, cy, lang='en'):
+    """Stats lines at (x, y) and the verdict badge centred on (cx, cy)."""
     import cv2
-    span = max(t1 - t0, 1e-6)
-    step = next(s for s in (1, 2, 5, 10, 15, 30, 60) if span / s <= 8)
-    t = np.ceil(t0 / step) * step
-    while t <= t1 + 1e-6:
-        x = int(x0 + (t - t0) / span * (x1 - x0))
-        cv2.line(img, (x, y), (x, y + 4), _MUTED, 1)
-        _text(img, f"{t:.0f}s", (x, y + 18), 0.38, _MUTED, 1, 'c')
-        t += step
-
-
-def render_panel(post, width=1400):
-    """Charts-only panel: displacement, roundness map, average back shape, stats."""
-    import cv2
-    W, H = width, int(width * 0.62)
-    img = np.full((H, W, 3), _BG, np.uint8)
-    pad, gap = 70, 54
-    colw = (W - 3 * pad // 2) // 2
-    L = (pad, pad // 2 + colw)
-    R = (W - pad // 2 - colw + pad // 2, W - pad // 2)
-    t0, t1 = post['heat']['t0'], post['heat']['t1']
-    tx = lambda t, a, b: int(a + (t - t0) / max(t1 - t0, 1e-6) * (b - a))  # noqa: E731
-
-    # 1. Vertical displacement (left top)
-    y0, y1 = 70, int(H * 0.46)
-    _frame(img, L[0], y0, L[1], y1, 'Hip & shoulder vertical displacement')
-    disp = post.get('displacement')
-    if disp:
-        vals = [v for k in ('hip', 'shoulder') for v in disp[k] if v is not None]
-        hi = max(vals) if vals else 1
-        hi = max(hi, 1e-6) * 1.1
-        for k in range(5):
-            yy = int(y1 - k / 4 * (y1 - y0))
-            cv2.line(img, (L[0], yy), (L[1], yy), _GRID, 1)
-            _text(img, f"{hi * k / 4:.0f}", (L[0] - 8, yy + 4), 0.38, _MUTED, 1, 'r')
-        for key, col in (('hip', _HIP_BGR), ('shoulder', _SH_BGR)):
-            pts = [(tx(t, *L), int(y1 - v / hi * (y1 - y0))) for t, v in zip(disp['t'], disp[key]) if v is not None]
-            if len(pts) > 1:
-                cv2.polylines(img, [np.array(pts, np.int32)], False, col, 2, cv2.LINE_AA)
-        _text(img, f"Rise ({disp['unit']})", (L[0] - 50, y0 - 10), 0.38, _MUTED)
-        cv2.line(img, (L[1] - 190, y0 + 18), (L[1] - 170, y0 + 18), _HIP_BGR, 3)
-        _text(img, 'Hip', (L[1] - 164, y0 + 23), 0.42, _TXT)
-        cv2.line(img, (L[1] - 120, y0 + 18), (L[1] - 100, y0 + 18), _SH_BGR, 3)
-        _text(img, 'Shoulder', (L[1] - 94, y0 + 23), 0.42, _TXT)
-    _time_axis(img, L[0], L[1], y1, t0, t1)
-
-    # 2. Back roundness map (right top): x = time, y = position along the back
-    _frame(img, R[0], y0, R[1] - 50, y1, 'Back roundness map')
-    cols = post['heat']['cols']
-    lim = max(post['thresholds'][1] * 1.4, 1.0)
-    n = len(post['stations'])
-    hx0, hx1 = R[0], R[1] - 50
-    for c, col in enumerate(cols):
-        xa = int(hx0 + c / len(cols) * (hx1 - hx0))
-        xb = int(hx0 + (c + 1) / len(cols) * (hx1 - hx0))
-        for s, v in enumerate(col):
-            if v is None:
-                continue
-            ya = int(y1 - (s + 1) / n * (y1 - y0))
-            yb = int(y1 - s / n * (y1 - y0))
-            cv2.rectangle(img, (xa, ya), (max(xa, xb - 1), yb), diverging_bgr(v, lim), -1)
-    _text(img, 'Shoulders', (hx0 - 6, y0 + 12), 0.36, _MUTED, 1, 'r')
-    _text(img, 'Hips', (hx0 - 6, y1 - 2), 0.36, _MUTED, 1, 'r')
-    for k in range(40):  # colour bar
-        v = lim - 2 * lim * k / 39
-        ya = int(y0 + k / 40 * (y1 - y0))
-        cv2.rectangle(img, (R[1] - 34, ya), (R[1] - 22, int(y0 + (k + 1) / 40 * (y1 - y0))), diverging_bgr(v, lim), -1)
-    _text(img, f"+{lim:.0f}%", (R[1] - 40, y0 - 4), 0.36, _MUTED)
-    _text(img, f"-{lim:.0f}%", (R[1] - 40, y1 + 14), 0.36, _MUTED)
-    _time_axis(img, hx0, hx1, y1, t0, t1)
-
-    # 3. Average back shape per stroke (left bottom)
-    y2, y3 = y1 + gap + 20, H - 40
-    _frame(img, L[0], y2, L[1], y3, 'Average back shape per stroke')
-    strokes = post['strokes'] or []
-    amp = (L[1] - L[0]) / max(len(strokes), 8) * 0.45 / lim
-    for st in strokes:
-        cx = tx((st['t0'] + st['t1']) / 2, *L)
-        pts = [(int(cx + v * amp), int(y3 - 6 - s / (n - 1) * (y3 - y2 - 14)))
-               for s, v in enumerate(st['shape']) if v is not None]
-        col = _STATUS_BGR[VERDICTS[st['verdict']][0]] if st.get('verdict') else _MUTED
-        cv2.line(img, (cx, y2 + 4), (cx, y3 - 4), _GRID, 1)
-        if len(pts) > 1:
-            cv2.polylines(img, [np.array(pts, np.int32)], False, col, 2, cv2.LINE_AA)
-    if len(strokes) <= 14:
-        for st in strokes:
-            _text(img, str(st['n']), (tx((st['t0'] + st['t1']) / 2, *L) + 6, y3 - 8), 0.42, _TXT)
-    _text(img, 'Shoulders', (L[0] - 6, y2 + 12), 0.36, _MUTED, 1, 'r')
-    _text(img, 'Hips', (L[0] - 6, y3 - 2), 0.36, _MUTED, 1, 'r')
-    _time_axis(img, L[0], L[1], y3, t0, t1)
-
-    # 4. Stats + verdict (right bottom)
-    x = R[0] + 10
-    y = y2 + 16
+    T = lambda _tpl, **kw: t(lang, _tpl, **kw)  # noqa: E731
     tm = post.get('timing')
-    lines = [f"Back curve: {post['roundness']:.1f}% of back length" +
-             (f" ({post['bulge_mm']:.0f} mm)" if post.get('bulge_mm') else ''),
-             f"Rounded in {post['rounded_share'] * 100:.0f}% of frames"]
+    r, share = post['roundness'], post['rounded_share'] * 100
+    lines = [T("Back curve: {r:.1f}% of back length ({mm:.0f} mm)", r=r, mm=post['bulge_mm']) if post.get('bulge_mm')
+             else T("Back curve: {r:.1f}% of back length", r=r),
+             T("Rounded in {p:.0f}% of frames", p=share)]
     if tm:
-        lines += [f"Avg stroke time: {tm['avg']:.2f}s",
-                  f"Fastest: Stroke {tm['fastest']['n']} - {tm['fastest']['duration']:.2f}s",
-                  f"Slowest: Stroke {tm['slowest']['n']} - {tm['slowest']['duration']:.2f}s"]
+        lines += [T("Avg stroke time: {s:.2f}s", s=tm['avg']),
+                  T("Fastest: Stroke {n} - {s:.2f}s", n=tm['fastest']['n'], s=tm['fastest']['duration']),
+                  T("Slowest: Stroke {n} - {s:.2f}s", n=tm['slowest']['n'], s=tm['slowest']['duration'])]
     for i, s in enumerate(lines):
-        _text(img, s, (x, y + i * 38), 0.6, _TXT)
+        _text(img, s, (x, y + i * 38), 0.55, _TXT)
     col = _STATUS_BGR[post['status']]
-    cx, cy = R[1] - 120, y2 + 110
     cv2.circle(img, (cx, cy), 30, col, -1, cv2.LINE_AA)
     if post['status'] == 'watch':
         cv2.line(img, (cx, cy - 15), (cx, cy + 4), _BG, 6, cv2.LINE_AA)
@@ -428,7 +360,97 @@ def render_panel(post, width=1400):
     else:
         cv2.line(img, (cx - 11, cy - 11), (cx + 11, cy + 11), _BG, 5, cv2.LINE_AA)
         cv2.line(img, (cx - 11, cy + 11), (cx + 11, cy - 11), _BG, 5, cv2.LINE_AA)
-    _text(img, post['label'], (cx, cy + 62), 0.75, col, 2, 'c')
+    _text(img, T(post['label']), (cx, cy + 62), 0.75, col, 2, 'c')
     if post.get('worst_stroke'):
-        _text(img, f"Most rounded: stroke {post['worst_stroke']}", (cx, cy - 46), 0.5, _MUTED, 1, 'c')
+        _text(img, T("Most rounded: stroke {n}", n=post['worst_stroke']), (cx, cy + 94), 0.5, _MUTED, 1, 'c')
+    return img
+
+
+BIN_DEG = 15
+
+
+def render_ring_panel(post, track, width=1400, lang='en'):
+    """
+    Crank-ring panel (same picture as the studio): back roundness by crank angle on the left,
+    the mean back shape with its spread between strokes on the right, then stats and verdict.
+    Needs track['theta'] and track['back_index']; returns None without them.
+    """
+    import cv2
+    T = lambda _tpl, **kw: t(lang, _tpl, **kw)  # noqa: E731
+    th = track.get('theta') or []
+    bi = track.get('back_index') or []
+    pairs = [(t % 360, v) for t, v in zip(th, bi) if t is not None and v is not None]
+    if len(pairs) < 10:
+        return None
+    W, H = width, int(width * 0.56)
+    img = np.full((H, W, 3), _BG, np.uint8)
+    thA, thB = post['thresholds']
+    vals = np.array([v for _, v in pairs])
+    hi = max(thB * 1.6, np.ceil(vals.max() + 1))
+    lo = min(0.0, np.floor(vals.min()))
+
+    # --- ring ---
+    cx, cy = 440, H // 2 + 6
+    R1 = 285
+    R0 = int(R1 * 0.36)
+    rad = lambda v: R0 + (min(hi, max(lo, v)) - lo) / (hi - lo) * (R1 - R0)  # noqa: E731
+    pt = lambda a, r: (int(round(cx + r * np.sin(np.radians(a)))), int(round(cy - r * np.cos(np.radians(a)))))  # noqa: E731
+    ov = img.copy()
+    for r, col in ((R1, _STATUS_BGR['fix']), (rad(thB), _STATUS_BGR['watch']), (rad(thA), _STATUS_BGR['ok'])):
+        cv2.circle(ov, (cx, cy), int(r), col, -1, cv2.LINE_AA)
+    cv2.circle(ov, (cx, cy), R0, _BG, -1, cv2.LINE_AA)
+    img = cv2.addWeighted(ov, 0.22, img, 0.78, 0)
+    cv2.circle(img, (cx, cy), R0, _GRID, 1, cv2.LINE_AA)
+    cv2.circle(img, (cx, cy), R1, _GRID, 1, cv2.LINE_AA)
+    for v in (thA, thB):
+        cv2.circle(img, (cx, cy), int(rad(v)), _MUTED, 1, cv2.LINE_AA)
+        _text(img, f"{v:g}%", (cx + 6, int(cy - rad(v)) + 16), 0.42, _TXT)
+    for a, name in ((0, T('TDC')), (90, T("3 o'clock")), (180, T('BDC')), (270, T("9 o'clock"))):
+        cv2.line(img, pt(a, R0), pt(a, R1), _GRID, 1, cv2.LINE_AA)
+        x, y = pt(a, R1 + 16)
+        _text(img, name, (x + (14 if a == 90 else -14 if a == 270 else 0), y + (6 if a == 180 else 4 if a else 0)),
+              0.5, _MUTED, 1, 'l' if a == 90 else 'r' if a == 270 else 'c')
+    for a, v in pairs:  # every frame as a faint dot
+        cv2.circle(img, pt(a, rad(v)), 2, _MUTED, -1)
+    bins = [[v for a, v in pairs if int(a // BIN_DEG) == k] for k in range(360 // BIN_DEG)]
+    mean = [(k * BIN_DEG + BIN_DEG / 2, float(np.mean(b))) for k, b in enumerate(bins) if len(b) >= 2]
+    if len(mean) > 2:
+        poly = np.array([pt(a, rad(v)) for a, v in mean], np.int32)
+        cv2.polylines(img, [poly], True, _TXT, 2, cv2.LINE_AA)
+        for a, v in mean:
+            st = 'ok' if v < thA else 'watch' if v < thB else 'fix'
+            cv2.circle(img, pt(a, rad(v)), 6, _STATUS_BGR[st], -1, cv2.LINE_AA)
+            cv2.circle(img, pt(a, rad(v)), 6, _BG, 1, cv2.LINE_AA)
+    _text(img, T('Back shape'), (cx, cy - 4), 0.55, _MUTED, 1, 'c')
+    _text(img, f"{post['roundness']:.1f}%", (cx, cy + 24), 0.8, _TXT, 2, 'c')
+    _text(img, T('Back curve around the crank'), (cx, 38), 0.65, _TXT, 1, 'c')
+    _text(img, T('Dots: single frames. Line: mean per 15 deg of crank.'), (cx, H - 14), 0.42, _MUTED, 1, 'c')
+
+    # --- mean back shape with spread (right top) ---
+    sx0, sx1, sy0, sy1 = 880, 1330, 80, int(H * 0.60)
+    _frame(img, sx0, sy0, sx1, sy1, T('Average back shape (band: most arched to most rounded stroke)'))
+    shapes = [s['shape'] for s in post.get('strokes') or [] if s.get('shape')]
+    n = len(post['stations'])
+    if shapes:
+        arr = np.array([[np.nan if v is None else v for v in s] for s in shapes], float)
+        lim = max(1.0, thB * 1.4, float(np.nanmax(np.abs(arr))) * 1.05)
+        mid = (sx0 + sx1) // 2
+        X = lambda v: int(mid + v / lim * ((sx1 - sx0) / 2 - 10))  # noqa: E731
+        Y = lambda i: int(sy1 - 10 - i / (n - 1) * (sy1 - sy0 - 20))  # noqa: E731
+        with np.errstate(all='ignore'):
+            lo_, hi_, mu = np.nanmin(arr, 0), np.nanmax(arr, 0), np.nanmean(arr, 0)
+        ok = [i for i in range(n) if np.isfinite(mu[i])]
+        cv2.line(img, (mid, sy0 + 8), (mid, sy1 - 8), _GRID, 1)
+        if len(ok) > 1:
+            band = [(X(hi_[i]), Y(i)) for i in ok] + [(X(lo_[i]), Y(i)) for i in reversed(ok)]
+            ov = img.copy()
+            cv2.fillPoly(ov, [np.array(band, np.int32)], _HIP_BGR)
+            img = cv2.addWeighted(ov, 0.3, img, 0.7, 0)
+            cv2.polylines(img, [np.array([(X(mu[i]), Y(i)) for i in ok], np.int32)], False, _HIP_BGR, 3, cv2.LINE_AA)
+        _text(img, T('Shoulders'), (sx0 + 8, sy0 + 20), 0.4, _MUTED)
+        _text(img, T('Hips'), (sx0 + 8, sy1 - 12), 0.4, _MUTED)
+        _text(img, T('< arched'), (sx0 + 8, sy1 + 18), 0.42, _MUTED)
+        _text(img, T('rounded >'), (sx1 - 8, sy1 + 18), 0.42, _MUTED, 1, 'r')
+
+    _verdict_block(img, post, 880, int(H * 0.60) + 62, 1250, int(H * 0.60) + 178, lang)
     return img

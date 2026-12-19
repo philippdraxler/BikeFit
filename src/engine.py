@@ -62,9 +62,9 @@ def _label(img, text, org, color, scale=0.6):
     cv2.putText(img, text, (x, y), font, scale, color, th, cv2.LINE_AA)
 
 
-def posture_panel(res):
-    """Back & posture chart panel (BGR image) for the key frames and PDF."""
-    return posture.render_panel(res['posture'])
+def posture_panel(res, lang='en'):
+    """Back & posture crank-ring panel (BGR image) for the key frames and PDF, None without a crank track."""
+    return posture.render_ring_panel(res['posture'], res.get('track') or {}, lang=lang)
 
 
 def draw_overlay(img, lm, angles=None, statuses=None, title=None, back=None, kops=None):
@@ -462,7 +462,8 @@ def analyze_video(path, profile_key=fp.DEFAULT_PROFILE, progress_cb=None,
     if post:
         idx = post.pop('frame_index')
         keep = np.arange(0, len(posture.STATIONS), 2)
-        track['back'] = [None if p is None else [[round(q[0] / fw, 4), round(q[1] / fh, 4)] for q in p[0][keep]]
+        track['back'] = [None if p is None else [[round(q[0] / fw, 4), round(q[1] / fh, 4)]
+                                                 for q in posture.fill_gaps(p[0])[keep]]
                          for p in back_profiles]
         track['back_index'] = idx
         track['back_thresholds'] = post['thresholds']
@@ -537,9 +538,10 @@ def analyze_video(path, profile_key=fp.DEFAULT_PROFILE, progress_cb=None,
         'posture': post,
     }
     report(0.97, "Reading back shape", 'report')
-    if post:
+    panel = posture_panel(res, lang) if post else None
+    if panel is not None:
         res['snapshots']['posture'] = {'title': 'Back & posture analysis', 'angles': {},
-                                       'jpg': _to_jpeg(posture_panel(res), width=1400, quality=88)}
+                                       'jpg': _to_jpeg(panel, width=1400, quality=88)}
     score_result(res, profile_key, flexibility, pains, lang)
     report(1.0, "Done", 'report')
     return res

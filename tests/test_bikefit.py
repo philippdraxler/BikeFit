@@ -322,3 +322,19 @@ def test_frame_size_rule_replaces_the_single_reach_and_elbow_items():
 def test_estimated_profile_says_so():
     assert any('estimates' in n for n in fp.personalize('city')[1])
     assert not any('estimates' in n for n in fp.personalize('road_endurance')[1])
+
+
+def test_posture_ring_panel():
+    from src import posture
+    post = {'thresholds': [4.0, 6.5], 'roundness': 5.0, 'rounded_share': .2, 'status': 'watch', 'label': 'Slight rounding',
+            'stations': list(range(5)), 'strokes': [{'n': 1, 'shape': [0, 3, 5, 3, 0]}], 'bulge_mm': None}
+    th = [i * 6.0 for i in range(60)]
+    img = posture.render_ring_panel(post, {'theta': th, 'back_index': [5.0] * 60})
+    assert img is not None and img.shape[1] == 1400
+    assert posture.render_ring_panel(post, {}) is None  # old fits without a crank track fall back to the chart panel
+
+
+def test_fill_gaps_leaves_no_nan_for_json():
+    c = np.array([[0., 0.], [np.nan, np.nan], [2., 4.], [np.nan, np.nan], [4., 8.]])
+    out = posture.fill_gaps(c)
+    assert np.isfinite(out).all() and out[1].tolist() == [1., 2.] and np.isnan(c[1]).all()

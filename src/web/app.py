@@ -714,8 +714,18 @@ def session_pdf(sid: str, lang: str = 'en'):
     sdir = _session_dir(sid)
     snaps = {k: os.path.join(sdir, 'snapshots', f'{k}.jpg') for k in (data.get('snapshots') or {})}
     snaps = {k: p for k, p in snaps.items() if os.path.isfile(p)}
-    pdf = report.generate_fit_report(data, snaps, coach_text=(data.get('coach') or {}).get('text'),
-                                     rider_name=(data.get('rider') or {}).get('name') or '', lang=lang)
+    panel = None
+    if data.get('posture') and data.get('track'):  # redrawn from the stored track, so old fits get the ring too
+        panel = engine.posture_panel(data, lang)
+        if panel is not None:
+            snaps['posture'] = tmp = os.path.join(tempfile.mkdtemp(), 'posture.jpg')
+            cv2.imwrite(tmp, panel, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    try:
+        pdf = report.generate_fit_report(data, snaps, coach_text=(data.get('coach') or {}).get('text'),
+                                         rider_name=(data.get('rider') or {}).get('name') or '', lang=lang)
+    finally:
+        if panel is not None:
+            shutil.rmtree(os.path.dirname(tmp), ignore_errors=True)
     name = f"bikefit-fit-{sid}.pdf"
     return Response(pdf, media_type='application/pdf',
                     headers={'Content-Disposition': f'attachment; filename="{name}"'})
