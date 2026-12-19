@@ -231,6 +231,8 @@ def score_result(res, profile_key, flexibility='average', pains=(), lang='en'):
     elif rider.get('inseam_cm'):
         calc['coords'] = fitcalc.inseam_saddle(rider.get('inseam_cm'), rider.get('crank_mm') or 172.5)
     calc['ankle'] = fitcalc.ankle_profile(res)
+    if calc['ankle']:
+        calc['ankle']['guide'] = fp.localized(lang)['guide']['ankle']
     if rider.get('weight_kg') and metrics.get('torso'):
         calc['aero'] = fitcalc.aero_estimate(rider['weight_kg'], metrics['torso'], seat_tube_deg=sta)
     res['calc'] = calc

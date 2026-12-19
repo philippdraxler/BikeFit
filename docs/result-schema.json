@@ -247,6 +247,21 @@
           },
           "title": "Refs",
           "type": "array"
+        },
+        "guide": {
+          "anyOf": [
+            {
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Guide"
         }
       },
       "required": [

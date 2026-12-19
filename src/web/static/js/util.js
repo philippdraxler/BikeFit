@@ -22,6 +22,13 @@ export function h(tag, attrs = {}, ...children) {
   return el;
 }
 
+/** An angle's guide: how it is measured, what a low or high reading means, what to change. Labels are static text, so i18n.js translates them. */
+export function guideList(g) {
+  if (!g) return null;
+  const rows = [["How it is measured", g.how], ["If the value is low", g.low], ["If the value is high", g.high], ["What to change", g.change]];
+  return h("dl", { class: "angle-guide" }, rows.flatMap(([k, v]) => (v ? [h("dt", {}, k), h("dd", {}, v)] : [])));
+}
+
 const SVG_NS = "http://www.w3.org/2000/svg";
 export function svg(tag, attrs = {}, ...children) {
   const el = document.createElementNS(SVG_NS, tag);

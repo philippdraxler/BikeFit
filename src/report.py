@@ -201,6 +201,22 @@ def _images(pdf, snapshot_paths, T):
     pdf.set_y(y)
 
 
+def _guide_lines(result, T):
+    """What each measured angle means (how it is measured, low and high readings, what to change)."""
+    lines = []
+    for f in ((result.get('befund') or {}).get('findings') or []):
+        g = f.get('guide')
+        if g:
+            lines.append(T("{name}, {v:.0f}° (target {lo:g}–{hi:g}°). {how} If the value is low: {low} If the value is "
+                           "high: {high} What to change: {change}", name=f['short'], v=f['value'], lo=f['target'][0],
+                           hi=f['target'][1], **g))
+    an = (result.get('calc') or {}).get('ankle') or {}
+    if an.get('bdc') is not None and an.get('guide'):
+        lines.append(T("Ankle, {v:+.0f}° at the bottom (typical +5 to +15°). {how} If the value is low: {low} If the "
+                       "value is high: {high} What to change: {change}", v=an['bdc'], **an['guide']))
+    return lines
+
+
 def _posture_lines(result, T):
     post = result.get('posture') or {}
     lines = []
@@ -309,6 +325,10 @@ def generate_fit_report(result, snapshot_paths, output_path=None, coach_text=Non
     if extra:
         pdf.heading(T("Fit calculations"))
         pdf.bullets(extra)
+    guide = _guide_lines(result, T)
+    if guide:
+        pdf.heading(T("The angles explained"))
+        pdf.bullets(guide)
     post = _posture_lines(result, T)
     if post:
         pdf.heading(T("Back & posture"))

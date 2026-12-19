@@ -807,6 +807,10 @@ legend { padding: 0; }
 .chart-wrap .extreme text { fill: var(--color-text); font-size: 11px; font-weight: 600; }
 .chart-wrap .hover line { stroke: var(--color-text-secondary); stroke-width: 1; }
 .chart-wrap .hover circle { fill: var(--color-text); }
+.angle-guide { display: grid; gap: var(--s-1) var(--s-3); margin: var(--s-2) 0 0; font-size: 0.875rem; }
+.angle-guide dt { color: var(--color-text-secondary); font-weight: 600; margin-top: var(--s-2); }
+.angle-guide dd { margin: 0; }
+.angle-guide-more { margin-top: var(--s-2); }
 .chart-key { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-top: var(--s-2); font-size: 0.8125rem; color: var(--color-text-secondary); }
 .chart-key span { display: inline-flex; align-items: center; gap: var(--s-2); }
 .chart-key i { width: 16px; height: 10px; border-radius: 2px; background: var(--color-chart-band); border-block: 2px solid var(--color-ok); }

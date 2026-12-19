@@ -1,6 +1,6 @@
 // The fit report as a measurement protocol: question, method, findings (forest plot),
 // assessment, sources and follow-up, all rendered from the server's finding report (d.befund).
-import { $, $$, h } from "./util.js";
+import { $, $$, h, guideList } from "./util.js";
 import { t, locale } from "./i18n.js";
 
 const TONE = { sure_in: "ok", sure_out: "fix", uncertain: "watch", unknown: "na" };
@@ -51,6 +51,7 @@ function forest(el, b, explain) {
         h("span", { class: "forest-evidence" }, f.evidence_label, f.refs.length ? h("sup", {}, f.refs.join(",")) : "")),
       h("div", { class: "forest-more" },
         h("p", {}, explain[f.key] || ""),
+        guideList(f.guide),
         h("p", { class: "t-small t-secondary" }, t("Rating against the target alone: {s}.", { s: f.status_label }))));
   });
 

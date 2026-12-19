@@ -1,5 +1,5 @@
 // What-if simulator and the fit-calculations card (crank length, ankle, coordinates, aero).
-import { $, h, icon, api, deg, mm, num0, toast } from "./util.js";
+import { $, h, icon, api, deg, mm, num0, toast, guideList } from "./util.js";
 import { t, locale } from "./i18n.js";
 
 const CRANKS = [150, 155, 160, 162.5, 165, 167.5, 170, 172.5, 175];
@@ -177,7 +177,8 @@ function ankleBlock(a) {
   return h("section", { class: "calc-block" },
     h("h3", { class: "t-small calc-title" }, t("Ankle")),
     h("div", { class: "kv" }, kv(t("At the bottom"), signed(a.bdc, "°"), t("+ = toe down, typical +5 to +15°")), kv(t("Range over the stroke"), deg(a.range, 0))),
-    h("p", { class: "t-caption" }, verdict));
+    h("p", { class: "t-caption" }, verdict),
+    h("details", { class: "angle-guide-more" }, h("summary", { class: "t-small" }, t("What the ankle angle means")), guideList(a.guide)));
 }
 
 function coordBlock(c) {

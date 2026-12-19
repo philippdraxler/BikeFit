@@ -114,7 +114,7 @@ def _findings(res, lab, loc, refs_used, lang):
             'certainty': lb.get('certainty', 'unknown'),
             'certainty_label': lb.get('certainty_label') or t(lang, evidence.CERTAINTY_LABEL['unknown']),
             'evidence': ev['level'], 'evidence_label': t(lang, evidence.LEVEL_LABEL[ev['level']]),
-            'refs': nums,
+            'refs': nums, 'guide': loc['guide'].get(k),
         })
     return out
 

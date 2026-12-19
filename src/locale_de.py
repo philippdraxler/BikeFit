@@ -218,6 +218,68 @@ DE = {
     # Share card
     "Fit score": "Fit-Score",
     "Knee angle around the crank": "Kniewinkel im Tritt",
+    # Angle guide and ankle tips
+    "The angle at the knee between thigh and shank when the pedal is at its lowest point (6 o'clock). 180° would be a fully straight leg.":
+        "Der Winkel im Knie zwischen Oberschenkel und Unterschenkel, wenn das Pedal am tiefsten steht (6 Uhr). 180° wäre ein ganz gestrecktes Bein.",
+    "The leg stays too bent: the saddle is probably too low. That loads the front of the knee and wastes power.":
+        "Das Bein bleibt zu stark gebeugt: Der Sattel ist wahrscheinlich zu tief. Das belastet die Knievorderseite und kostet Kraft.",
+    "The leg gets almost straight: the saddle is probably too high. The hips rock, and the back of the knee or the calf can suffer.":
+        "Das Bein wird fast gestreckt: Der Sattel ist wahrscheinlich zu hoch. Das Becken wippt, und Kniekehle oder Wade können leiden.",
+    "Saddle height. About 2.5 mm of height per degree, in steps of 3–5 mm.":
+        "Sattelhöhe. Etwa 2,5 mm Höhe je Grad, in Schritten von 3–5 mm.",
+    "The knee angle at the top of the stroke (12 o'clock), where the knee is most bent.":
+        "Der Kniewinkel oben im Tritt (12 Uhr), wo das Knie am stärksten gebeugt ist.",
+    "The knee folds very far: cranks too long, or the saddle too low or too far forward. Knee and hip feel pinched at the top.":
+        "Das Knie klappt sehr weit zusammen: Kurbeln zu lang, oder der Sattel zu tief oder zu weit vorn. Knie und Hüfte fühlen sich oben eingeklemmt an.",
+    "The knee stays open at the top. That is rarely a problem; read it together with the knee extension.":
+        "Das Knie bleibt oben offen. Das ist selten ein Problem; lies es zusammen mit der Kniestreckung.",
+    "Crank length, saddle setback, saddle height.": "Kurbellänge, Sattelrückversatz, Sattelhöhe.",
+    "The angle at the hip between torso and thigh when the knee is at its highest point.":
+        "Der Winkel in der Hüfte zwischen Oberkörper und Oberschenkel, wenn das Knie am höchsten steht.",
+    "The hip folds too far. That restricts breathing and power and can pinch the hip.":
+        "Die Hüfte klappt zu weit zu. Das behindert Atmung und Kraft und kann die Hüfte einklemmen.",
+    "The hip stays very open: an upright position. Comfortable, but not aerodynamic.":
+        "Die Hüfte bleibt sehr offen: eine aufrechte Haltung. Bequem, aber nicht aerodynamisch.",
+    "Bar height, stem length, crank length (shorter cranks open the hip).":
+        "Lenkerhöhe, Vorbaulänge, Kurbellänge (kürzere Kurbeln öffnen die Hüfte).",
+    "The angle of the line from hip to shoulder against the horizontal. 0° is flat, 90° is upright.":
+        "Der Winkel der Linie von Hüfte zu Schulter gegen die Waagerechte. 0° ist flach, 90° aufrecht.",
+    "Very low: aerodynamic, but it strains neck, lower back and breathing.":
+        "Sehr tief: aerodynamisch, belastet aber Nacken, unteren Rücken und Atmung.",
+    "Upright: comfortable, but more air drag.": "Aufrecht: bequem, aber mehr Luftwiderstand.",
+    "Bar height (spacers, stem angle) and reach.": "Lenkerhöhe (Spacer, Vorbauwinkel) und Reach.",
+    "The angle at the shoulder between the upper arm and the torso.":
+        "Der Winkel in der Schulter zwischen Oberarm und Oberkörper.",
+    "The arms stay close to the torso: the reach is short and the bars are close.":
+        "Die Arme bleiben nah am Oberkörper: Der Reach ist kurz, der Lenker nah.",
+    "The arms stretch far in front of the torso: the reach is long or the bars are low. That loads shoulders, neck and hands.":
+        "Die Arme strecken sich weit vor den Oberkörper: Der Reach ist lang oder der Lenker tief. Das belastet Schultern, Nacken und Hände.",
+    "Stem length and bar height.": "Vorbaulänge und Lenkerhöhe.",
+    "The angle at the elbow while holding the bars.": "Der Winkel im Ellbogen beim Greifen des Lenkers.",
+    "Strongly bent elbows: the bars are close or low, and the arms carry weight in a cramped position.":
+        "Stark gebeugte Ellbogen: Der Lenker ist nah oder tief, und die Arme tragen Gewicht in einer engen Haltung.",
+    "Almost straight, locked arms: the reach is probably too long. Shocks from the road go straight into shoulders and neck.":
+        "Fast gestreckte, durchgedrückte Arme: Der Reach ist wahrscheinlich zu lang. Stöße von der Straße gehen direkt in Schultern und Nacken.",
+    "Stem length; keep the arms relaxed.": "Vorbaulänge; die Arme locker lassen.",
+    "How far the foot points down against the shank, measured at the bottom of the stroke. 0° means the foot is at a right angle to the shank, plus means toes down.":
+        "Wie weit der Fuß gegen den Unterschenkel nach unten zeigt, gemessen unten im Tritt. 0° heißt: Fuß im rechten Winkel zum Unterschenkel, plus heißt: Zehen unten.",
+    "The heel drops below the pedal. That straightens the knee on paper, so part of an over-extension can be pedalling style rather than saddle height.":
+        "Die Ferse sinkt unter das Pedal. Das streckt das Knie rechnerisch, ein Teil einer Überstreckung kann also Tretstil statt Sattelhöhe sein.",
+    "The toes point down hard. The foot reaches for a pedal that is too far away, and a saddle that is too high can hide behind a knee angle that looks fine.":
+        "Die Zehen zeigen stark nach unten. Der Fuß streckt sich nach einem zu weit entfernten Pedal, und ein zu hoher Sattel kann hinter einem unauffälligen Kniewinkel stecken.",
+    "Saddle height in steps of 3–5 mm, then check the foot again. Cleat position can also change it.":
+        "Sattelhöhe in Schritten von 3–5 mm, danach den Fuß erneut prüfen. Auch die Cleat-Position kann ihn verändern.",
+    "Your foot points down a little more than typical": "Dein Fuß zeigt etwas stärker nach unten als üblich",
+    "Your foot is {pf:.0f}° toe-down at the bottom of the stroke (typical 5–15°). On its own that is fine. If your calves tire early or the Achilles tendon complains, lower the saddle 3 mm and check whether the foot levels out while the knee stays in range.":
+        "Dein Fuß steht unten im Tritt {pf:.0f}° nach unten (üblich 5–15°). Für sich genommen ist das in Ordnung. Wenn deine Waden früh ermüden oder die Achillessehne zwickt, senke den Sattel um 3 mm und prüfe, ob sich der Fuß ausrichtet und das Knie im Bereich bleibt.",
+    "Your heel drops below the pedal at the bottom": "Deine Ferse sinkt unten unter das Pedal",
+    "Your foot is {pfa:.0f}° heel-down at the bottom. Your knee angle ({ke:.0f}°) is in range, but a dropped heel straightens the knee, so it would read a little smaller with a level foot. If you change your ankle habit later, check the saddle height again.":
+        "Dein Fuß steht unten {pfa:.0f}° mit der Ferse nach unten. Dein Kniewinkel ({ke:.0f}°) liegt im Bereich, aber eine abgesenkte Ferse streckt das Knie; mit waagerechtem Fuß wäre er etwas kleiner. Wenn du deine Fußhaltung später änderst, prüfe die Sattelhöhe neu.",
+    "The angles explained": "Die Winkel erklärt",
+    "{name}, {v:.0f}° (target {lo:g}–{hi:g}°). {how} If the value is low: {low} If the value is high: {high} What to change: {change}":
+        "{name}, {v:.0f}° (Ziel {lo:g}–{hi:g}°). {how} Wenn der Wert niedrig ist: {low} Wenn der Wert hoch ist: {high} Das ändern: {change}",
+    "Ankle, {v:+.0f}° at the bottom (typical +5 to +15°). {how} If the value is low: {low} If the value is high: {high} What to change: {change}":
+        "Sprunggelenk, {v:+.0f}° unten (üblich +5 bis +15°). {how} Wenn der Wert niedrig ist: {low} Wenn der Wert hoch ist: {high} Das ändern: {change}",
 
     # Frontal
     "Your {side} knee drifts inward": "Dein {side} Knie wandert nach innen",
