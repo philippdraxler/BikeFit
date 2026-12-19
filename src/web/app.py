@@ -25,7 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
-from src import coach, engine, fitcalc, fit_profiles as fp, pose_backends as pb, report, video_export  # noqa: E402
+from src import coach, engine, fitcalc, fit_profiles as fp, pose_backends as pb, report, sharecard, video_export  # noqa: E402
 from src.i18n import norm as norm_lang, t  # noqa: E402
 from src import config, history, schema, setups, training, validation  # noqa: E402
 
@@ -729,6 +729,15 @@ def session_pdf(sid: str, lang: str = 'en'):
     name = f"bikefit-fit-{sid}.pdf"
     return Response(pdf, media_type='application/pdf',
                     headers={'Content-Disposition': f'attachment; filename="{name}"'})
+
+
+@app.get("/api/sessions/{sid}/card.png")
+def session_card(sid: str, lang: str = 'en'):
+    png = sharecard.render(_localize(_load(sid), norm_lang(lang)), norm_lang(lang))
+    if png is None:
+        raise HTTPException(400, "The share card needs a side-view video fit with a pedal-stroke model.")
+    return Response(png, media_type='image/png',
+                    headers={'Content-Disposition': f'attachment; filename="bikefit-{sid}.png"'})
 
 
 @app.get("/api/sessions/{sid}/analysis.mp4")

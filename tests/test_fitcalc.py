@@ -46,6 +46,23 @@ def test_saddle_and_crank_changes_move_the_knee_the_right_way(demo, model):
     assert fc.what_if(demo, model, bar_mm=20)['pred']['torso']['delta'] > 0
 
 
+def test_what_if_returns_the_knee_ring_after_the_change(demo, model):
+    measured = np.array(demo['stroke']['curves']['knee'])
+    same = np.array(fc.what_if(demo, model)['knee_curve'])
+    assert np.allclose(same, measured, atol=0.01)  # no change, same ring
+    up = np.array(fc.what_if(demo, model, saddle_mm=10)['knee_curve'])
+    assert len(up) == len(measured) and 3.0 < up.max() - measured.max() < 6.5
+
+
+def test_share_card_is_a_square_png_and_needs_a_stroke_model(demo):
+    import io
+    from PIL import Image
+    from src import sharecard
+    png = sharecard.render(demo, 'de')
+    assert Image.open(io.BytesIO(png)).size == (1080, 1080)
+    assert sharecard.render(dict(demo, stroke=None)) is None
+
+
 def test_saddle_solver_hits_the_target(model):
     dh = fc.saddle_for_knee_ext(model, 3.0)
     assert dh is not None and dh > 0
@@ -114,7 +131,7 @@ def _python_templates():
     out = set()
     # function name -> positions of its text arguments
     text_args = {'t': (1,), 'T': (0,), 'R': (2, 3)}
-    for name in ('fit_profiles', 'posture', 'frontal', 'coach', 'report', 'engine'):
+    for name in ('fit_profiles', 'posture', 'frontal', 'coach', 'report', 'engine', 'sharecard'):
         with open(os.path.join(ROOT, 'src', name + '.py'), encoding='utf-8') as f:
             tree = ast.parse(f.read())
         for node in ast.walk(tree):

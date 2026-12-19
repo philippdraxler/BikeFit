@@ -215,6 +215,9 @@ DE = {
     "Fastest: Stroke {n} - {s:.2f}s": "Schnellste: Umdrehung {n} - {s:.2f} s",
     "Slowest: Stroke {n} - {s:.2f}s": "Langsamste: Umdrehung {n} - {s:.2f} s",
     "Most rounded: stroke {n}": "Rundeste: Umdrehung {n}",
+    # Share card
+    "Fit score": "Fit-Score",
+    "Knee angle around the crank": "Kniewinkel im Tritt",
 
     # Frontal
     "Your {side} knee drifts inward": "Dein {side} Knie wandert nach innen",

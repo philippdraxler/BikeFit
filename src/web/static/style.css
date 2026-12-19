@@ -1056,6 +1056,8 @@ dialog::backdrop { background: var(--color-backdrop); backdrop-filter: blur(4px)
 .posture-chart { margin: 0; min-width: 0; }
 .posture-chart figcaption { display: grid; margin-bottom: var(--s-2); }
 .posture-chart-title { font-size: 0.875rem; font-weight: 550; }
+.chart-wrap .series.ghost { stroke-dasharray: 6 5; stroke: var(--color-accent-graphic); opacity: 0.9; }
+.chart-key .line.ghost { background: repeating-linear-gradient(90deg, var(--color-accent-graphic) 0 4px, transparent 4px 7px); }
 .chart-wrap .series-2 { stroke: var(--color-chart-series-2); }
 .chart-wrap .cursor-line { stroke: var(--color-text-secondary); stroke-width: 1; }
 .chart-wrap .zone.z-ok { fill: var(--color-ok-soft); }

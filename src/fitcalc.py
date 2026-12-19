@@ -204,7 +204,7 @@ def simulate(m, saddle_mm=0.0, setback_mm=0.0, crank_mm=None, stem_mm=0.0, bar_m
     hip = _angle(S + (hip_pts - H), hip_pts, K)  # the upper body rides along with the hip
     tv = S - H
     out = {
-        'knee_ext': float(knee.max()), 'knee_flex': float(knee.min()),
+        'knee_curve': knee, 'knee_ext': float(knee.max()), 'knee_flex': float(knee.min()),
         'hip_closed': float(hip.min()), 'hip_open': float(hip.max()),
         'torso': float(math.degrees(math.atan2(abs(tv[1]), abs(tv[0])))),
         'kops_mm': float(K[90, 0] - pedal[90, 0]),
@@ -233,9 +233,15 @@ def what_if(res, m=None, **change):
         d = new['shoulder_open'] - base['shoulder_open']
         pred['shoulder'] = {'now': metrics['shoulder'], 'new': metrics['shoulder'] + d, 'delta': d}
     kops = bio.get('kops_mm')
+    # The knee ring after the change: the measured curve plus what the model says the change adds
+    curves = (res.get('stroke') or {}).get('curves') or {}
+    ghost = None
+    if curves.get('knee') and curves.get('theta'):
+        idx = np.round(np.asarray(curves['theta'])).astype(int) % 360
+        ghost = (np.asarray(curves['knee']) + (new['knee_curve'] - base['knee_curve'])[idx]).round(2).tolist()
     pred['kops_mm'] = {'now': kops, 'new': None if kops is None else kops + new['kops_mm'] - base['kops_mm'],
                        'delta': new['kops_mm'] - base['kops_mm']}
-    return {'pred': pred, 'reachable': new['reachable'], 'change': change,
+    return {'pred': pred, 'knee_curve': ghost, 'reachable': new['reachable'], 'change': change,
             'model_bias': {k: base[k] - metrics[k] for k in ('knee_ext', 'knee_flex', 'hip_closed')
                            if metrics.get(k)}}
 

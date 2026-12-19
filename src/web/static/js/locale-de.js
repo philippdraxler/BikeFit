@@ -211,6 +211,8 @@ export const DE = {
   "Compare": "Vergleichen",
   "Export video": "Video exportieren",
   "Export PDF": "PDF exportieren",
+  "Share card": "Teilen-Karte",
+  "After the simulated change": "Nach der simulierten Änderung",
   "Delete this fit": "Diesen Fit löschen",
   "Overlay layers": "Überlagerungen",
   "Skeleton": "Skelett",
