@@ -65,6 +65,10 @@ at all for triathlon/TT profiles where the knee sits well forward by design.
   (Burt 2014, listed in https://pmc.ncbi.nlm.nih.gov/articles/PMC9219349/). Professional riders whose knee angle was
   above the usual range had a smaller ankle angle, i.e. foot orientation and knee angle trade off
   (https://hal.science/hal-03016075). BikeFit only flags clearly outside values (> 25° toe-down, < −5° heel-down).
+  The two mild ankle tips (15–25° toe-down, and heel-down below −5° with the knee in range) add no thresholds of their
+  own: they sit between that window and the flag limits and only point to the saddle-height check. The angle guide
+  texts (`fit_profiles.GUIDE`) describe how each angle is measured and what low or high readings usually mean; they
+  state no numbers beyond the target ranges and the ~2.5 mm of saddle height per degree of knee angle already used.
 - **Crank length.** Optimal crank for maximal power is about 20 % of leg length or 41 % of tibia length, but 145–195 mm
   cranks changed maximal power by less than 4 % (Martin & Spirduso 2001, Eur J Appl Physiol 84:413–418,
   https://link.springer.com/article/10.1007/s004210100400). Longer cranks increase peak hip and knee flexion, so

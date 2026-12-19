@@ -1,5 +1,5 @@
 // What-if simulator and the fit-calculations card (crank length, ankle, coordinates, aero).
-import { $, h, icon, api, deg, mm, num0, toast } from "./util.js";
+import { $, h, icon, api, deg, mm, num0, toast, guideList } from "./util.js";
 import { t, locale } from "./i18n.js";
 
 const CRANKS = [150, 155, 160, 162.5, 165, 167.5, 170, 172.5, 175];
@@ -49,7 +49,7 @@ const SIM_ROWS = [
   ["torso", "Torso"], ["shoulder", "Shoulder"], ["kops_mm", "Knee vs pedal at 3 o'clock"],
 ];
 
-export function renderSimulator(d, box) {
+export function renderSimulator(d, box, onKneeCurve = () => {}) {
   const b = d.biomech || {};
   const canModel = d.mode === "video" && d.calc?.model;
   const canSimple = d.mode === "video" && b.mm_per_px && b.thigh_px && b.shank_px && d.metrics?.knee_ext;
@@ -102,6 +102,7 @@ export function renderSimulator(d, box) {
       return;
     }
     if (my !== seq) return;
+    onKneeCurve(res.knee_curve);
     body.replaceChildren(...SIM_ROWS.map(([k, label]) => {
       const p = res.pred[k];
       if (!p || p.now == null) return null;
@@ -176,7 +177,8 @@ function ankleBlock(a) {
   return h("section", { class: "calc-block" },
     h("h3", { class: "t-small calc-title" }, t("Ankle")),
     h("div", { class: "kv" }, kv(t("At the bottom"), signed(a.bdc, "°"), t("+ = toe down, typical +5 to +15°")), kv(t("Range over the stroke"), deg(a.range, 0))),
-    h("p", { class: "t-caption" }, verdict));
+    h("p", { class: "t-caption" }, verdict),
+    h("details", { class: "angle-guide-more" }, h("summary", { class: "t-small" }, t("What the ankle angle means")), guideList(a.guide)));
 }
 
 function coordBlock(c) {

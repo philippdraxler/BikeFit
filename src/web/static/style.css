@@ -807,6 +807,10 @@ legend { padding: 0; }
 .chart-wrap .extreme text { fill: var(--color-text); font-size: 11px; font-weight: 600; }
 .chart-wrap .hover line { stroke: var(--color-text-secondary); stroke-width: 1; }
 .chart-wrap .hover circle { fill: var(--color-text); }
+.angle-guide { display: grid; gap: var(--s-1) var(--s-3); margin: var(--s-2) 0 0; font-size: 0.875rem; }
+.angle-guide dt { color: var(--color-text-secondary); font-weight: 600; margin-top: var(--s-2); }
+.angle-guide dd { margin: 0; }
+.angle-guide-more { margin-top: var(--s-2); }
 .chart-key { display: flex; flex-wrap: wrap; gap: var(--s-2) var(--s-5); margin-top: var(--s-2); font-size: 0.8125rem; color: var(--color-text-secondary); }
 .chart-key span { display: inline-flex; align-items: center; gap: var(--s-2); }
 .chart-key i { width: 16px; height: 10px; border-radius: 2px; background: var(--color-chart-band); border-block: 2px solid var(--color-ok); }
@@ -1056,6 +1060,8 @@ dialog::backdrop { background: var(--color-backdrop); backdrop-filter: blur(4px)
 .posture-chart { margin: 0; min-width: 0; }
 .posture-chart figcaption { display: grid; margin-bottom: var(--s-2); }
 .posture-chart-title { font-size: 0.875rem; font-weight: 550; }
+.chart-wrap .series.ghost { stroke-dasharray: 6 5; stroke: var(--color-accent-graphic); opacity: 0.9; }
+.chart-key .line.ghost { background: repeating-linear-gradient(90deg, var(--color-accent-graphic) 0 4px, transparent 4px 7px); }
 .chart-wrap .series-2 { stroke: var(--color-chart-series-2); }
 .chart-wrap .cursor-line { stroke: var(--color-text-secondary); stroke-width: 1; }
 .chart-wrap .zone.z-ok { fill: var(--color-ok-soft); }

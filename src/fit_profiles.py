@@ -27,6 +27,7 @@ MAX_SINGLE_SADDLE_CHANGE_MM = 15
 # 5-15 deg plantarflexion as a static starting point; flags sit well outside that window.
 PLANTAR_HIGH_DEG = 25.0
 PLANTAR_LOW_DEG = -5.0
+PLANTAR_TYPICAL_HIGH = 15.0  # upper end of Burt's 5-15 deg: above it is mentioned, above PLANTAR_HIGH_DEG flagged
 HIP_SWAY_FLAG_MM = 25.0  # heuristic: fore-aft hip travel per stroke
 
 METRICS = {
@@ -65,6 +66,61 @@ METRICS = {
         "short": "Elbow",
         "explain": "A slight bend absorbs road buzz. Locked-out elbows usually mean "
                    "the reach is too long.",
+    },
+}
+
+# What each angle means, for the studio's finding rows and the PDF: how it is measured, what a low or a high
+# reading usually points to, and what to change. Plain language, no thresholds of its own.
+GUIDE = {
+    "knee_ext": {
+        "how": "The angle at the knee between thigh and shank when the pedal is at its lowest point (6 o'clock). "
+               "180° would be a fully straight leg.",
+        "low": "The leg stays too bent: the saddle is probably too low. That loads the front of the knee and wastes power.",
+        "high": "The leg gets almost straight: the saddle is probably too high. The hips rock, and the back of the knee "
+                "or the calf can suffer.",
+        "change": "Saddle height. About 2.5 mm of height per degree, in steps of 3–5 mm.",
+    },
+    "knee_flex": {
+        "how": "The knee angle at the top of the stroke (12 o'clock), where the knee is most bent.",
+        "low": "The knee folds very far: cranks too long, or the saddle too low or too far forward. Knee and hip feel "
+               "pinched at the top.",
+        "high": "The knee stays open at the top. That is rarely a problem; read it together with the knee extension.",
+        "change": "Crank length, saddle setback, saddle height.",
+    },
+    "hip_closed": {
+        "how": "The angle at the hip between torso and thigh when the knee is at its highest point.",
+        "low": "The hip folds too far. That restricts breathing and power and can pinch the hip.",
+        "high": "The hip stays very open: an upright position. Comfortable, but not aerodynamic.",
+        "change": "Bar height, stem length, crank length (shorter cranks open the hip).",
+    },
+    "torso": {
+        "how": "The angle of the line from hip to shoulder against the horizontal. 0° is flat, 90° is upright.",
+        "low": "Very low: aerodynamic, but it strains neck, lower back and breathing.",
+        "high": "Upright: comfortable, but more air drag.",
+        "change": "Bar height (spacers, stem angle) and reach.",
+    },
+    "shoulder": {
+        "how": "The angle at the shoulder between the upper arm and the torso.",
+        "low": "The arms stay close to the torso: the reach is short and the bars are close.",
+        "high": "The arms stretch far in front of the torso: the reach is long or the bars are low. That loads shoulders, "
+                "neck and hands.",
+        "change": "Stem length and bar height.",
+    },
+    "elbow": {
+        "how": "The angle at the elbow while holding the bars.",
+        "low": "Strongly bent elbows: the bars are close or low, and the arms carry weight in a cramped position.",
+        "high": "Almost straight, locked arms: the reach is probably too long. Shocks from the road go straight into "
+                "shoulders and neck.",
+        "change": "Stem length; keep the arms relaxed.",
+    },
+    "ankle": {
+        "how": "How far the foot points down against the shank, measured at the bottom of the stroke. 0° means the foot "
+               "is at a right angle to the shank, plus means toes down.",
+        "low": "The heel drops below the pedal. That straightens the knee on paper, so part of an over-extension can be "
+               "pedalling style rather than saddle height.",
+        "high": "The toes point down hard. The foot reaches for a pedal that is too far away, and a saddle that is too "
+                "high can hide behind a knee angle that looks fine.",
+        "change": "Saddle height in steps of 3–5 mm, then check the foot again. Cleat position can also change it.",
     },
 }
 
@@ -282,6 +338,16 @@ def build_recommendations(metrics, profile_key, extra=None, ranges=None, lang="e
               "Your foot is {pfa:.0f}° heel-down at the bottom. A dropped heel straightens the knee, so part of "
               "the over-extension ({ke:.0f}°) is pedalling style rather than saddle height. Lower the saddle in "
               "small steps and re-check the ankle with each step.", pfa=abs(pf), ke=ke)
+        elif PLANTAR_TYPICAL_HIGH < pf <= PLANTAR_HIGH_DEG and ke >= lo - 3:
+            R(3, "knee_ext", "Your foot points down a little more than typical",
+              "Your foot is {pf:.0f}° toe-down at the bottom of the stroke (typical 5–15°). On its own that is fine. If "
+              "your calves tire early or the Achilles tendon complains, lower the saddle 3 mm and check whether the foot "
+              "levels out while the knee stays in range.", pf=pf)
+        elif pf < PLANTAR_LOW_DEG and ke >= lo - 3:
+            R(3, "knee_ext", "Your heel drops below the pedal at the bottom",
+              "Your foot is {pfa:.0f}° heel-down at the bottom. Your knee angle ({ke:.0f}°) is in range, but a dropped "
+              "heel straightens the knee, so it would read a little smaller with a level foot. If you change your ankle "
+              "habit later, check the saddle height again.", pfa=abs(pf), ke=ke)
 
     # 2. Knee at top of stroke (only meaningful once saddle height is sane).
     kf = get("knee_flex")
@@ -453,6 +519,7 @@ def localized(lang):
     tr = lambda d, keys: {k: (t(lang, v) if k in keys and isinstance(v, str) else v) for k, v in d.items()}  # noqa: E731
     return {
         "metrics": {k: tr(v, ("label", "short", "explain")) for k, v in METRICS.items()},
+        "guide": {k: tr(v, ("how", "low", "high", "change")) for k, v in GUIDE.items()},
         "profiles": {k: tr(v, ("short", "name", "blurb")) for k, v in PROFILES.items()},
         "flexibility": {k: tr(v, ("label", "help")) for k, v in FLEXIBILITY.items()},
         "pains": {k: t(lang, v) for k, v in PAINS.items()},

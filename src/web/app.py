@@ -25,7 +25,7 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')))
-from src import coach, engine, fitcalc, fit_profiles as fp, pose_backends as pb, report, video_export  # noqa: E402
+from src import coach, engine, fitcalc, fit_profiles as fp, pose_backends as pb, report, sharecard, video_export  # noqa: E402
 from src.i18n import norm as norm_lang, t  # noqa: E402
 from src import config, history, schema, setups, training, validation  # noqa: E402
 
@@ -714,11 +714,30 @@ def session_pdf(sid: str, lang: str = 'en'):
     sdir = _session_dir(sid)
     snaps = {k: os.path.join(sdir, 'snapshots', f'{k}.jpg') for k in (data.get('snapshots') or {})}
     snaps = {k: p for k, p in snaps.items() if os.path.isfile(p)}
-    pdf = report.generate_fit_report(data, snaps, coach_text=(data.get('coach') or {}).get('text'),
-                                     rider_name=(data.get('rider') or {}).get('name') or '', lang=lang)
+    panel = None
+    if data.get('posture') and data.get('track'):  # redrawn from the stored track, so old fits get the ring too
+        panel = engine.posture_panel(data, lang)
+        if panel is not None:
+            snaps['posture'] = tmp = os.path.join(tempfile.mkdtemp(), 'posture.jpg')
+            cv2.imwrite(tmp, panel, [cv2.IMWRITE_JPEG_QUALITY, 90])
+    try:
+        pdf = report.generate_fit_report(data, snaps, coach_text=(data.get('coach') or {}).get('text'),
+                                         rider_name=(data.get('rider') or {}).get('name') or '', lang=lang)
+    finally:
+        if panel is not None:
+            shutil.rmtree(os.path.dirname(tmp), ignore_errors=True)
     name = f"bikefit-fit-{sid}.pdf"
     return Response(pdf, media_type='application/pdf',
                     headers={'Content-Disposition': f'attachment; filename="{name}"'})
+
+
+@app.get("/api/sessions/{sid}/card.png")
+def session_card(sid: str, lang: str = 'en'):
+    png = sharecard.render(_localize(_load(sid), norm_lang(lang)), norm_lang(lang))
+    if png is None:
+        raise HTTPException(400, "The share card needs a side-view video fit with a pedal-stroke model.")
+    return Response(png, media_type='image/png',
+                    headers={'Content-Disposition': f'attachment; filename="bikefit-{sid}.png"'})
 
 
 @app.get("/api/sessions/{sid}/analysis.mp4")

@@ -86,6 +86,7 @@ class Finding(_Open):
     evidence: Level
     evidence_label: str
     refs: List[int]
+    guide: Optional[Dict[str, str]] = None
 
 
 class Reference(_Open):

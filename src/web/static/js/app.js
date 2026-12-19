@@ -585,6 +585,8 @@ function renderFitHeader(d) {
   $("#btn-pdf").href = withLang(`/api/sessions/${d.id}/report.pdf`);
   $("#btn-video").href = `/api/sessions/${d.id}/analysis.mp4`;
   $("#btn-video").hidden = !d.posture?.available;
+  $("#btn-card").href = withLang(`/api/sessions/${d.id}/card.png`);
+  $("#btn-card").hidden = !d.stroke?.curves?.knee;
   $("#btn-delete").hidden = d.id === "demo";
 }
 
@@ -643,7 +645,7 @@ function renderSide(d) {
   if (d.range_notes?.length) {
     $("#plan").append(h("p", { class: "t-caption", style: "margin-top: var(--s-3)" }, t("Targets personalised: ") + d.range_notes.join(" ")));
   }
-  renderSimulator(d, $("#simulator"));
+  renderSimulator(d, $("#simulator"), (curve) => { app.ghost = { id: d.id, curve }; app.chart?.setGhost(curve); });
   renderCalc(d, $("#calc-card"), (rider) => rescore(d.profile, rider));
   renderNextStep(d);
   renderBeforeAfter(d);
@@ -701,7 +703,8 @@ function renderChart() {
   if (!d?.stroke) return;
   const joint = currentJoint();
   $("#chart-title").textContent = chartTitle(joint);
-  app.chart = renderStrokeChart($("#chart"), $("#chart-table"), $("#chart-key"), d.stroke, d.ranges, joint);
+  app.chart = renderStrokeChart($("#chart"), $("#chart-table"), $("#chart-key"), d.stroke, d.ranges, joint,
+    app.ghost?.id === d.id ? app.ghost.curve : null);
   app.player?.redraw();
 }
 

@@ -178,9 +178,14 @@ def _images(pdf, snapshot_paths, T):
         img = cv2.imread(path)
         return width * img.shape[0] / img.shape[1] if img is not None else width * 0.75
 
+    # The posture panel is a chart with small text, so it gets a full-width row of its own
+    photos = [k for k in order if k != 'posture']
+    groups = [photos[i:i + 2] for i in range(0, len(photos), 2)] + [['posture']] * ('posture' in order)
     rows = []
-    for row in (order[i:i + 2] for i in range(0, len(order), 2)):
-        rw = w * min(1.0, 85 / max(height(snapshot_paths[k], w) for k in row))
+    for row in groups:
+        full = row == ['posture']
+        rw = 2 * w + 4 if full else w
+        rw *= min(1.0, (130 if full else 85) / max(height(snapshot_paths[k], rw) for k in row))
         rows.append((row, rw, max(height(snapshot_paths[k], rw) for k in row)))
     if pdf.get_y() + 14 + rows[0][2] > bottom:
         pdf.add_page()
@@ -194,6 +199,22 @@ def _images(pdf, snapshot_paths, T):
             pdf.image(snapshot_paths[k], x=x0 + col * (rw + 4), y=y, w=rw)
         y += rh + 3
     pdf.set_y(y)
+
+
+def _guide_lines(result, T):
+    """What each measured angle means (how it is measured, low and high readings, what to change)."""
+    lines = []
+    for f in ((result.get('befund') or {}).get('findings') or []):
+        g = f.get('guide')
+        if g:
+            lines.append(T("{name}, {v:.0f}° (target {lo:g}–{hi:g}°). {how} If the value is low: {low} If the value is "
+                           "high: {high} What to change: {change}", name=f['short'], v=f['value'], lo=f['target'][0],
+                           hi=f['target'][1], **g))
+    an = (result.get('calc') or {}).get('ankle') or {}
+    if an.get('bdc') is not None and an.get('guide'):
+        lines.append(T("Ankle, {v:+.0f}° at the bottom (typical +5 to +15°). {how} If the value is low: {low} If the "
+                       "value is high: {high} What to change: {change}", v=an['bdc'], **an['guide']))
+    return lines
 
 
 def _posture_lines(result, T):
@@ -304,6 +325,10 @@ def generate_fit_report(result, snapshot_paths, output_path=None, coach_text=Non
     if extra:
         pdf.heading(T("Fit calculations"))
         pdf.bullets(extra)
+    guide = _guide_lines(result, T)
+    if guide:
+        pdf.heading(T("The angles explained"))
+        pdf.bullets(guide)
     post = _posture_lines(result, T)
     if post:
         pdf.heading(T("Back & posture"))

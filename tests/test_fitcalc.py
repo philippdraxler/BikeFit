@@ -10,7 +10,7 @@ import pytest
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), '..')))
 
-from src import engine, fitcalc as fc, fit_profiles as fp, frontal, posture, report, validation  # noqa: E402
+from src import befund, engine, fitcalc as fc, fit_profiles as fp, frontal, posture, report, validation  # noqa: E402
 from src.i18n import t  # noqa: E402
 from src.locale_de import DE  # noqa: E402
 
@@ -44,6 +44,23 @@ def test_saddle_and_crank_changes_move_the_knee_the_right_way(demo, model):
     short = fc.what_if(demo, model, crank_mm=165)['pred']
     assert short['knee_ext']['delta'] < 0 and short['knee_flex']['delta'] > 0 and short['hip_closed']['delta'] > 0
     assert fc.what_if(demo, model, bar_mm=20)['pred']['torso']['delta'] > 0
+
+
+def test_what_if_returns_the_knee_ring_after_the_change(demo, model):
+    measured = np.array(demo['stroke']['curves']['knee'])
+    same = np.array(fc.what_if(demo, model)['knee_curve'])
+    assert np.allclose(same, measured, atol=0.01)  # no change, same ring
+    up = np.array(fc.what_if(demo, model, saddle_mm=10)['knee_curve'])
+    assert len(up) == len(measured) and 3.0 < up.max() - measured.max() < 6.5
+
+
+def test_share_card_is_a_square_png_and_needs_a_stroke_model(demo):
+    import io
+    from PIL import Image
+    from src import sharecard
+    png = sharecard.render(demo, 'de')
+    assert Image.open(io.BytesIO(png)).size == (1080, 1080)
+    assert sharecard.render(dict(demo, stroke=None)) is None
 
 
 def test_saddle_solver_hits_the_target(model):
@@ -85,6 +102,16 @@ def test_ankle_cross_check_flags_toe_down_compensation():
     assert not any('Toes' in r['title'] for r in fp.build_recommendations(m, 'road_endurance', {'plantar_bdc': 10.0}))
 
 
+def test_mild_ankle_tips_stay_inside_the_sourced_limits(demo):
+    m = {'knee_ext': 146.0, 'knee_flex': 70, 'hip_closed': 55, 'torso': 50, 'shoulder': 88, 'elbow': 155}
+    titles = lambda pf: [r['title'] for r in fp.build_recommendations(m, 'road_endurance', {'plantar_bdc': pf})]  # noqa: E731
+    assert any('a little more than typical' in x for x in titles(20.0))
+    assert any('heel drops below the pedal' in x for x in titles(-8.0))
+    assert not any('ankle' in x.lower() or 'foot' in x.lower() or 'heel' in x.lower() for x in titles(10.0))  # 5-15 deg: nothing to say
+    findings = befund.build(demo)['findings']
+    assert findings and all(f['guide']['how'] for f in findings)  # every finding carries its angle guide
+
+
 def test_repeatability_and_agreement_statistics():
     r = validation.repeatability({'a': [145, 146, 144], 'b': [150, 151, 152], 'c': [140, 139, 141]})
     assert r['sem'] == pytest.approx(1.0)
@@ -114,7 +141,7 @@ def _python_templates():
     out = set()
     # function name -> positions of its text arguments
     text_args = {'t': (1,), 'T': (0,), 'R': (2, 3)}
-    for name in ('fit_profiles', 'posture', 'frontal', 'coach', 'report', 'engine'):
+    for name in ('fit_profiles', 'posture', 'frontal', 'coach', 'report', 'engine', 'sharecard'):
         with open(os.path.join(ROOT, 'src', name + '.py'), encoding='utf-8') as f:
             tree = ast.parse(f.read())
         for node in ast.walk(tree):
@@ -133,6 +160,7 @@ def _python_templates():
     out.update(fp.PAINS.values())
     out.update(report.CERTAINTY_SHORT.values())
     out.update(report.EVIDENCE_SHORT.values())
+    out.update(text for row in fp.GUIDE.values() for text in row.values())
     out.update(text for pair in frontal._FLAG_TEXT.values() for text in pair)
     out.update(label for _, label in posture.VERDICTS.values())
     with open(os.path.join(ROOT, 'src', 'engine.py'), encoding='utf-8') as f:

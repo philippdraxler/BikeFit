@@ -20,14 +20,14 @@ function bandsFor(joint, ranges) {
   return [];
 }
 
-export function renderStrokeChart(root, tableRoot, keyRoot, stroke, ranges, joint) {
+export function renderStrokeChart(root, tableRoot, keyRoot, stroke, ranges, joint, ghost = null) {
   root.replaceChildren();
   tableRoot.replaceChildren();
   keyRoot.replaceChildren();
   const curve = stroke?.curves?.[joint];
   if (!curve) {
     root.append(h("p", { class: "t-small t-muted" }, "Not enough clear strokes to model this joint."));
-    return { setCursor() {} };
+    return { setCursor() {}, setGhost() {} };
   }
   const S = Math.round(Math.min(440, Math.max(300, root.clientWidth || 440)));
   const C = S / 2, R1 = C - PAD, R0 = R1 * 0.36;
@@ -84,6 +84,18 @@ export function renderStrokeChart(root, tableRoot, keyRoot, stroke, ranges, join
   });
   chart.append(dots);
   chart.append(svg("polygon", { class: "series", points: theta.map((t, i) => at(t, curve[i])).join(" ") }));
+  // What-if ring from the simulator: dashed, clamped to the drawing so a big change can't leave it
+  const ghostLine = svg("polygon", { class: "series ghost", visibility: "hidden" });
+  const ghostKey = h("span", { hidden: true }, h("i", { class: "line ghost" }), "After the simulated change");
+  keyRoot.append(ghostKey);
+  const setGhost = (g) => {
+    const show = joint === "knee" && g && g.some((v, i) => Math.abs(v - curve[i]) > 0.3);
+    ghostLine.setAttribute("visibility", show ? "visible" : "hidden");
+    ghostKey.hidden = !show;
+    if (show) ghostLine.setAttribute("points", theta.map((t, i) => at(t, Math.max(lo, Math.min(hi, g[i])))).join(" "));
+  };
+  chart.append(ghostLine);
+  setGhost(ghost);
 
   // Label only the extremes
   const ext = svg("g", { class: "extreme" });
@@ -166,6 +178,7 @@ export function renderStrokeChart(root, tableRoot, keyRoot, stroke, ranges, join
   );
 
   return {
+    setGhost,
     setCursor(t) {
       playT = t != null && isFinite(t) ? t : null;
       if (playT == null) cursor.setAttribute("visibility", "hidden");
