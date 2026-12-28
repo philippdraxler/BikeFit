@@ -14,8 +14,8 @@ from src.i18n import t
 from src.posture import font
 
 SIZE, SS = 1080, 2  # output size, supersampling for the ring
-BG, PANEL, GRID, TXT, MUTED = (20, 21, 27), (29, 31, 40), (58, 62, 78), (241, 243, 250), (160, 166, 184)
-ACCENT = (124, 151, 255)
+BG, PANEL, GRID, TXT, MUTED = (35, 36, 39), (46, 47, 51), (59, 60, 64), (218, 216, 211), (165, 162, 157)
+ACCENT = (201, 180, 140)
 STATUS = {'ok': (70, 205, 140), 'watch': (245, 180, 60), 'fix': (235, 90, 90)}
 KEYS = ('knee_ext', 'hip_closed', 'torso')
 
