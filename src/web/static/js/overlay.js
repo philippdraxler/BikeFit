@@ -78,7 +78,7 @@ export function containRect(mw, mh, bw, bh) {
 function palette() {
   return {
     accent: cssVar("--color-overlay") || "#d9be85",
-    status: { ok: cssVar("--color-ok"), watch: cssVar("--color-watch"), fix: cssVar("--color-fix") },
+    status: { ok: cssVar("--color-stage-ok"), watch: cssVar("--color-stage-watch"), fix: cssVar("--color-stage-fix") },
     bone: "rgba(255,255,255,0.95)",
     shadow: "rgba(0,0,0,0.55)",
     pill: "rgba(35,36,39,0.84)",

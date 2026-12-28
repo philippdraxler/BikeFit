@@ -43,6 +43,10 @@
   /* Video and canvas stay dark in both themes */
   --color-stage: #1b1c1e;
   --color-overlay: #d9be85;
+  /* Status colours on video: light in both themes */
+  --color-stage-ok: #97b59b;
+  --color-stage-watch: #e0a066;
+  --color-stage-fix: #e0998a;
 }
 
 /* Dark (default) */
@@ -1039,9 +1043,9 @@ dialog::backdrop { background: var(--color-backdrop); backdrop-filter: blur(4px)
 .chart-key .sw-ok { background: var(--color-ok); }
 .chart-key .sw-watch { background: var(--color-watch); }
 .chart-key .sw-fix { background: var(--color-fix); }
-.hud-chip.hud-ok .k { color: var(--color-ok); }
-.hud-chip.hud-watch .k { color: var(--color-watch); }
-.hud-chip.hud-fix .k { color: var(--color-fix); }
+.hud-chip.hud-ok .k { color: var(--color-stage-ok); }
+.hud-chip.hud-watch .k { color: var(--color-stage-watch); }
+.hud-chip.hud-fix .k { color: var(--color-stage-fix); }
 .btn[aria-busy="true"] { opacity: 0.6; cursor: progress; }
 
 /* What-if simulator */
