@@ -293,14 +293,15 @@ def back_recommendation(post, metrics=None, ranges=None, lang='en'):
 # Static panel (PDF report and the "Back & posture" key frame)
 # --------------------------------------------------------------------------- #
 _BG, _GRID, _TXT, _MUTED = (39, 36, 35), (64, 60, 59), (211, 216, 218), (157, 162, 165)  # soft dark theme
+_PANEL = (51, 47, 46)  # box background inside a panel
 _STATUS_BGR = {'ok': (140, 205, 70), 'watch': (60, 180, 245), 'fix': (90, 90, 235)}
-_HIP_BGR, _SH_BGR = (110, 177, 211), (174, 169, 140)  # sand #D3B16E, blue-grey #8CA9AE
+_HIP_BGR, _SH_BGR = (174, 169, 140), (98, 165, 199)  # blue-grey #8CA9AE, sand #C7A562, as in the studio charts
 
 
 def diverging_bgr(v, lim):
     """Offset (%) -> colour: arched (teal) .. flat (dark) .. rounded (amber -> red)."""
     x = float(np.clip(v / lim, -1, 1)) if lim else 0.0
-    dark = np.array([40, 34, 30], float)
+    dark = np.array(_PANEL, float)
     if x < 0:
         return tuple(int(c) for c in dark + (-x) * (np.array([200, 180, 40]) - dark))
     if x < 0.5:
@@ -331,7 +332,7 @@ def _text(img, s, org, scale=0.5, col=_TXT, th=1, anchor='l'):
 
 def _frame(img, x0, y0, x1, y1, title):
     import cv2
-    cv2.rectangle(img, (x0, y0), (x1, y1), (36, 28, 27), -1)
+    cv2.rectangle(img, (x0, y0), (x1, y1), _PANEL, -1)
     _text(img, title, ((x0 + x1) // 2, y0 - 10), 0.5, _TXT, 1, 'c')
 
 

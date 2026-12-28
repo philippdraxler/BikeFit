@@ -9,7 +9,9 @@
  */
 /* Both fonts are served from /static/fonts (OFL), not from Google: the studio looks the same offline. */
 @font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900; font-display: swap; src: url("fonts/figtree.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-style: normal; font-weight: 300 900; font-display: swap; src: url("fonts/figtree-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 @font-face { font-family: "Literata"; font-style: normal; font-weight: 200 900; font-display: swap; src: url("fonts/literata.woff2") format("woff2"); }
+@font-face { font-family: "Literata"; font-style: normal; font-weight: 200 900; font-display: swap; src: url("fonts/literata-ext.woff2") format("woff2"); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
 
 /* ------------------------------------------------------------------ */
 /* Tokens                                                              */
@@ -43,6 +45,10 @@
   /* Video and canvas stay dark in both themes */
   --color-stage: #1b1c1e;
   --color-overlay: #d9be85;
+  /* Status colours on video: light in both themes */
+  --color-stage-ok: #97b59b;
+  --color-stage-watch: #e0a066;
+  --color-stage-fix: #e0998a;
 }
 
 /* Dark (default) */
@@ -303,11 +309,6 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   text-decoration: none;
   min-height: 40px;
 }
-.brand-mark {
-  width: 32px; height: 32px; flex: none; border-radius: var(--r-md);
-  display: grid; place-items: center;
-}
-.brand-mark svg { width: 24px; height: 24px; }
 .brand-name { font-weight: 500; font-family: var(--font-lit); font-size: 1.1875rem; }
 .brand-tag { color: var(--color-text-muted); font-weight: 450; font-size: 0.875rem; }
 @media (max-width: 520px) { .brand-tag { display: none; } }
@@ -425,7 +426,7 @@ kbd {
   color: inherit; text-decoration: none;
   transition: border-color var(--dur-fast) ease-out, background-color var(--dur-fast) ease-out;
 }
-@media (hover: hover) { .fit-item:hover { border-color: var(--color-border-strong); background: var(--color-surface-raised); } }
+@media (hover: hover) { .fit-item:hover { background: var(--color-surface-hover); } }
 .fit-thumb {
   width: 88px; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--r-sm); background: var(--color-stage);
   outline: 1px solid var(--img-outline); outline-offset: -1px;
@@ -569,7 +570,7 @@ legend { padding: 0; }
   transition: border-color var(--dur-fast) ease-out, background-color var(--dur-fast) ease-out, scale var(--dur-fast) ease-out;
 }
 .option-btn:active { scale: 0.98; }
-@media (hover: hover) { .option-btn:hover { border-color: var(--color-border-input); background: var(--color-surface-raised); } }
+@media (hover: hover) { .option-btn:hover { background: var(--color-surface-hover); } }
 .option-btn .oi { width: 40px; height: 40px; border-radius: var(--r-sm); display: grid; place-items: center; background: var(--color-surface-raised); color: var(--color-accent-text); }
 .option-btn strong { display: block; font-weight: 500; }
 .option-btn span { font-size: 0.8125rem; color: var(--color-text-muted); }
@@ -1039,9 +1040,9 @@ dialog::backdrop { background: var(--color-backdrop); backdrop-filter: blur(4px)
 .chart-key .sw-ok { background: var(--color-ok); }
 .chart-key .sw-watch { background: var(--color-watch); }
 .chart-key .sw-fix { background: var(--color-fix); }
-.hud-chip.hud-ok .k { color: var(--color-ok); }
-.hud-chip.hud-watch .k { color: var(--color-watch); }
-.hud-chip.hud-fix .k { color: var(--color-fix); }
+.hud-chip.hud-ok .k { color: var(--color-stage-ok); }
+.hud-chip.hud-watch .k { color: var(--color-stage-watch); }
+.hud-chip.hud-fix .k { color: var(--color-stage-fix); }
 .btn[aria-busy="true"] { opacity: 0.6; cursor: progress; }
 
 /* What-if simulator */
@@ -1238,7 +1239,7 @@ dialog.dialog-xl { width: min(1180px, calc(100vw - 24px)); max-width: none; }
 .part-lead { max-width: 72ch; margin: calc(-1 * var(--s-3)) 0 var(--s-5); color: var(--color-text-secondary); text-wrap: pretty; }
 .bike-choice { display: inline-flex; width: auto; margin-bottom: var(--s-2); }
 .bike-choice a { display: inline-flex; align-items: center; min-height: 30px; padding: 0 var(--s-3); border-radius: calc(var(--r-sm) - 2px); color: var(--color-text-secondary); text-decoration: none; font-size: 0.8125rem; }
-.bike-choice a[aria-current] { background: var(--color-surface-hover); color: var(--color-text); box-shadow: var(--shadow-1); }
+.bike-choice a[aria-current] { background: var(--color-surface-hover); color: var(--color-text); box-shadow: inset 0 -2px 0 var(--color-accent-graphic); }
 .trend-grid-list { display: grid; gap: var(--s-6) var(--s-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .trend { margin: 0; }
 .trend figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); margin-bottom: var(--s-2); }
@@ -1348,9 +1349,7 @@ dialog.dialog-xl { width: min(1180px, calc(100vw - 24px)); max-width: none; }
 .card, .panel, .brief, .brief-foot, .privacy-note, .fit-item, .hero-visual, .stage, .setup-figure, .setup-form,
 .setup-entry, .rider-group + .rider-group, .option-btn, .dropzone-icon, .checklist .ci, .run-log-wrap, .simulator,
 .round-banner, .metric, .plan-item, .dialog-foot, dialog, .btn-secondary, .btn-danger, .quick-chip { border-color: transparent; }
-.fit-item:hover, .option-btn:hover { border-color: transparent; background: var(--color-surface-hover); }
 
-.brand-mark { display: none; }
 .brand-name, .splash-word { font-family: var(--font-lit); font-weight: 500; letter-spacing: -0.005em; }
 
 .btn-secondary, .quick-chip { background: var(--color-surface-hover); }
@@ -1360,7 +1359,7 @@ dialog.dialog-xl { width: min(1180px, calc(100vw - 24px)); max-width: none; }
 .quick-chip[aria-pressed="true"] { border-color: var(--color-accent-text); background: var(--color-accent-soft); }
 .btn-primary { border-radius: var(--r-full); }
 .segmented { border-color: transparent; background: var(--color-surface); }
-.segmented input:checked + span { background: var(--color-accent); color: var(--color-on-accent); box-shadow: none; }
+.segmented input:checked + span { background: var(--color-accent); color: var(--color-on-accent); }
 /* Inside a filled panel an input takes the page colour */
 :is(.card, .panel, .setup-form, .simulator, dialog) :is(.input, .select) { background-color: var(--color-bg); }
 
