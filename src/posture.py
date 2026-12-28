@@ -294,7 +294,7 @@ def back_recommendation(post, metrics=None, ranges=None, lang='en'):
 # --------------------------------------------------------------------------- #
 _BG, _GRID, _TXT, _MUTED = (39, 36, 35), (64, 60, 59), (211, 216, 218), (157, 162, 165)  # soft dark theme
 _STATUS_BGR = {'ok': (140, 205, 70), 'watch': (60, 180, 245), 'fix': (90, 90, 235)}
-_HIP_BGR, _SH_BGR = (110, 177, 211), (174, 169, 140)  # sand #D3B16E, blue-grey #8CA9AE
+_HIP_BGR, _SH_BGR = (174, 169, 140), (98, 165, 199)  # blue-grey #8CA9AE, sand #C7A562, as in the studio charts
 
 
 def diverging_bgr(v, lim):
