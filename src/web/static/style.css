@@ -1238,7 +1238,7 @@ dialog.dialog-xl { width: min(1180px, calc(100vw - 24px)); max-width: none; }
 .part-lead { max-width: 72ch; margin: calc(-1 * var(--s-3)) 0 var(--s-5); color: var(--color-text-secondary); text-wrap: pretty; }
 .bike-choice { display: inline-flex; width: auto; margin-bottom: var(--s-2); }
 .bike-choice a { display: inline-flex; align-items: center; min-height: 30px; padding: 0 var(--s-3); border-radius: calc(var(--r-sm) - 2px); color: var(--color-text-secondary); text-decoration: none; font-size: 0.8125rem; }
-.bike-choice a[aria-current] { background: var(--color-surface-hover); color: var(--color-text); box-shadow: var(--shadow-1); }
+.bike-choice a[aria-current] { background: var(--color-surface-hover); color: var(--color-text); box-shadow: inset 0 -2px 0 var(--color-accent-graphic); }
 .trend-grid-list { display: grid; gap: var(--s-6) var(--s-5); grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
 .trend { margin: 0; }
 .trend figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s-3); margin-bottom: var(--s-2); }
@@ -1360,7 +1360,7 @@ dialog.dialog-xl { width: min(1180px, calc(100vw - 24px)); max-width: none; }
 .quick-chip[aria-pressed="true"] { border-color: var(--color-accent-text); background: var(--color-accent-soft); }
 .btn-primary { border-radius: var(--r-full); }
 .segmented { border-color: transparent; background: var(--color-surface); }
-.segmented input:checked + span { background: var(--color-accent); color: var(--color-on-accent); box-shadow: none; }
+.segmented input:checked + span { background: var(--color-accent); color: var(--color-on-accent); }
 /* Inside a filled panel an input takes the page colour */
 :is(.card, .panel, .setup-form, .simulator, dialog) :is(.input, .select) { background-color: var(--color-bg); }
 
