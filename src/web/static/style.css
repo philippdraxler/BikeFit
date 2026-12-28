@@ -309,11 +309,6 @@ h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
   text-decoration: none;
   min-height: 40px;
 }
-.brand-mark {
-  width: 32px; height: 32px; flex: none; border-radius: var(--r-md);
-  display: grid; place-items: center;
-}
-.brand-mark svg { width: 24px; height: 24px; }
 .brand-name { font-weight: 500; font-family: var(--font-lit); font-size: 1.1875rem; }
 .brand-tag { color: var(--color-text-muted); font-weight: 450; font-size: 0.875rem; }
 @media (max-width: 520px) { .brand-tag { display: none; } }
@@ -1355,7 +1350,6 @@ dialog.dialog-xl { width: min(1180px, calc(100vw - 24px)); max-width: none; }
 .setup-entry, .rider-group + .rider-group, .option-btn, .dropzone-icon, .checklist .ci, .run-log-wrap, .simulator,
 .round-banner, .metric, .plan-item, .dialog-foot, dialog, .btn-secondary, .btn-danger, .quick-chip { border-color: transparent; }
 
-.brand-mark { display: none; }
 .brand-name, .splash-word { font-family: var(--font-lit); font-weight: 500; letter-spacing: -0.005em; }
 
 .btn-secondary, .quick-chip { background: var(--color-surface-hover); }
