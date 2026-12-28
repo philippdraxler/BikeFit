@@ -107,7 +107,7 @@ function startHero(demo) {
     const rect = { w: s * aspect, h: s, x: 0, y: 0 };
     rect.x = width / 2 - (x0 + (x1 - x0) / 2) * rect.w;
     rect.y = height * 0.44 - (y0 + bh / 2) * rect.h;
-    ctx.fillStyle = "#14151b";
+    ctx.fillStyle = "#1b1c1e";
     ctx.fillRect(0, 0, width, height);
     if (video.readyState >= 2) {
       ctx.globalAlpha = 0.85;
@@ -116,14 +116,14 @@ function startHero(demo) {
       // Fade the frame edges into the panel so letterboxing never shows
       for (const [x, w, from] of [[0, width * 0.22, 1], [width * 0.78, width * 0.22, 0]]) {
         const g = ctx.createLinearGradient(x, 0, x + w, 0);
-        g.addColorStop(from ? 0 : 1, "rgba(12,13,16,1)");
-        g.addColorStop(from ? 1 : 0, "rgba(12,13,16,0)");
+        g.addColorStop(from ? 0 : 1, "rgba(27,28,30,1)");
+        g.addColorStop(from ? 1 : 0, "rgba(27,28,30,0)");
         ctx.fillStyle = g;
         ctx.fillRect(x, 0, w, height);
       }
       const gb = ctx.createLinearGradient(0, height * 0.6, 0, height);
-      gb.addColorStop(0, "rgba(12,13,16,0)");
-      gb.addColorStop(1, "rgba(12,13,16,0.9)");
+      gb.addColorStop(0, "rgba(27,28,30,0)");
+      gb.addColorStop(1, "rgba(27,28,30,0.9)");
       ctx.fillStyle = gb;
       ctx.fillRect(0, height * 0.6, width, height * 0.4);
     }
@@ -1081,7 +1081,7 @@ function applyTheme(pref) {
   document.documentElement.dataset.theme = dark ? "dark" : "light";
   void getComputedStyle(document.body).opacity;
   requestAnimationFrame(() => css.remove());
-  $('meta[name="theme-color"]').content = dark ? "#14151b" : "#f5f7f9";
+  $('meta[name="theme-color"]').content = dark ? "#232427" : "#f7f6f3";
   $("#btn-theme use").setAttribute("href", dark ? "#i-sun" : "#i-moon");
   $("#btn-theme").setAttribute("aria-label", dark ? "Switch to light theme" : "Switch to dark theme");
   app.player?.redraw();

@@ -77,17 +77,17 @@ export function containRect(mw, mh, bw, bh) {
 
 function palette() {
   return {
-    accent: cssVar("--color-overlay") || "#9db4ff",
+    accent: cssVar("--color-overlay") || "#d9be85",
     status: { ok: cssVar("--color-ok"), watch: cssVar("--color-watch"), fix: cssVar("--color-fix") },
     bone: "rgba(255,255,255,0.95)",
     shadow: "rgba(0,0,0,0.55)",
-    pill: "rgba(20,21,27,0.84)",
-    text: "#f4f5f7",
+    pill: "rgba(35,36,39,0.84)",
+    text: "#f7f6f3",
   };
 }
 
 function angleLabel(ctx, cx, y, text, col) {
-  ctx.font = "600 12px \"Schibsted Grotesk\", system-ui, sans-serif";
+  ctx.font = "600 12px Figtree, system-ui, sans-serif";
   const w = ctx.measureText(text).width + 14;
   const x = cx - w / 2;
   ctx.fillStyle = col.pill;

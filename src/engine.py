@@ -30,8 +30,8 @@ SKELETON = [('shoulder', 'elbow'), ('elbow', 'wrist'), ('shoulder', 'hip'),
 
 # Brand palette (BGR), matching the web studio tokens
 C_BONE = (247, 245, 244)       # near-white bones
-C_JOINT = (255, 180, 157)      # light cobalt joints (#9DB4FF, BGR)
-C_FOOT = (255, 180, 157)       # light cobalt foot triangle
+C_JOINT = (133, 190, 217)      # sand joints (#D9BE85, BGR)
+C_FOOT = (133, 190, 217)       # sand foot triangle
 C_OK = (167, 218, 81)          # in range
 C_WATCH = (83, 185, 252)       # borderline
 C_FIX = (139, 142, 249)        # adjust

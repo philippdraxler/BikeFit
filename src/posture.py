@@ -292,9 +292,9 @@ def back_recommendation(post, metrics=None, ranges=None, lang='en'):
 # --------------------------------------------------------------------------- #
 # Static panel (PDF report and the "Back & posture" key frame)
 # --------------------------------------------------------------------------- #
-_BG, _GRID, _TXT, _MUTED = (27, 21, 20), (60, 46, 44), (247, 241, 238), (191, 174, 167)  # graphite theme
+_BG, _GRID, _TXT, _MUTED = (39, 36, 35), (64, 60, 59), (211, 216, 218), (157, 162, 165)  # soft dark theme
 _STATUS_BGR = {'ok': (140, 205, 70), 'watch': (60, 180, 245), 'fix': (90, 90, 235)}
-_HIP_BGR, _SH_BGR = (255, 151, 124), (224, 207, 92)  # cobalt #7C97FF, cyan #5CCFE0
+_HIP_BGR, _SH_BGR = (110, 177, 211), (174, 169, 140)  # sand #D3B16E, blue-grey #8CA9AE
 
 
 def diverging_bgr(v, lim):

@@ -15,11 +15,11 @@ from fpdf.enums import XPos, YPos
 
 from src.i18n import t
 
-COBALT = (35, 70, 216)
-GRAPHITE = (20, 21, 27)
-MUTED = (96, 99, 112)
-RULE = (214, 218, 230)
-TINT = (240, 243, 252)
+ACCENT = (120, 93, 40)
+GRAPHITE = (44, 43, 41)
+MUTED = (101, 98, 92)
+RULE = (218, 215, 207)
+TINT = (236, 234, 228)
 TONE = {
     'ok': (22, 128, 61), 'watch': (180, 95, 6), 'fix': (190, 30, 45), 'na': MUTED,
     'sure_in': (22, 128, 61), 'sure_out': (190, 30, 45), 'uncertain': (180, 95, 6), 'unknown': MUTED,
@@ -49,11 +49,11 @@ class _Doc(FPDF):
         return self.w - self.l_margin - self.r_margin
 
     def header(self):
-        self.set_fill_color(*COBALT)
+        self.set_fill_color(*ACCENT)
         self.rect(0, 0, 4, self.h, 'F')
         self.set_xy(self.l_margin, 10)
         self.set_font('Helvetica', 'B', 9)
-        self.set_text_color(*COBALT)
+        self.set_text_color(*ACCENT)
         self.cell(self.width / 2, 5, 'BIKEFIT  ·  ' + _txt(t(self.lang, "MEASUREMENT LAB")))
         self.set_font('Helvetica', '', 9)
         self.set_text_color(*MUTED)
@@ -77,7 +77,7 @@ class _Doc(FPDF):
             self.add_page()
         self.ln(3)
         self.set_font('Helvetica', 'B', 11.5)
-        self.set_text_color(*COBALT)
+        self.set_text_color(*ACCENT)
         self.cell(9, 7, f"{self.heading_no}")
         self.set_text_color(*GRAPHITE)
         self.cell(0, 7, _txt(title), new_x=XPos.LMARGIN, new_y=YPos.NEXT)

@@ -212,7 +212,7 @@ export async function openSideBySide(a, b) {
   const canOverlay = fits.every((f) => f.track?.crank && f.biomech?.mm_per_px);
   const phiInput = h("input", { type: "range", min: "0", max: "359", step: "1", value: "180", "aria-label": t("Crank angle") });
   const playBtn = h("button", { class: "btn btn-secondary btn-sm", type: "button" }, icon("play", "icon icon-sm"), t("Play"));
-  const colors = ["#9DB4FF", "#5CCFE0"];
+  const colors = ["#A8843C", "#4F8A96"];
   let phi = 180, raf = 0, playing = false, last = 0;
 
   const show = () => {
